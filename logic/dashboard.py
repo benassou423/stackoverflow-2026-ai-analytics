@@ -61,7 +61,7 @@ def adoption_trust_gap(respondents: pd.DataFrame) -> pd.DataFrame:
     NaN when nobody answered), n (respondents who answered the question of that row)."""
     kpis = compute_kpis(respondents)
     rows = [
-        ("Use any AI tool", kpis["share_uses_ai"], kpis["n_ai_answered"]),
+        ("Use at least one AI tool", kpis["share_uses_ai"], kpis["n_ai_answered"]),
         ("Use a coding assistant", kpis["share_coding_assistant"], kpis["n_ai_answered"]),
         ("Trust it when easy to verify", kpis["share_trust_verify"], kpis["n_trust_answered"]),
         (KEY_BAR, kpis["share_trust_important"], kpis["n_trust_answered"]),
