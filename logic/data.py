@@ -29,7 +29,7 @@ IN_WORK = ["Employed", "Independent contractor, freelancer, or self-employed"]
 # Columns of the 2026 file the app reads: the respondent, the filters, and every question named
 # in docs/FRAMING.md for the dashboard and the five axes.
 COLUMNS_2026 = (
-    ["ResponseId", "Employment", "Country", "WorkExp", "OrgSize", "Role", "Age", "ICorPM", "Industry"]
+    ["ResponseId", "Employment", "Country", "WorkExp", "OrgSize", "Role", "Age"]
     + ["AISelect", "AIDaily", "AITrust", "AISentiment", "AIComplex", "AIAvoid"]
     + [f"AIFreq_{i}" for i in range(1, 5)]
     + ["AICodeAgentHaveWorkedWith", "AICodeAgentWantToUseNext6Months", "AICodeAgentAdmired"]
