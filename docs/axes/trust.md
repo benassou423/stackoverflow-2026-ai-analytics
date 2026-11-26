@@ -93,7 +93,8 @@ and are applied to every view.
   not drawn and the caption names it with its n. Then the reasons to avoid AI at work.
 - **Compare with 2025** (toggle, off by default). Favourable attitude and complex tasks in 2025 and 2026, among AI
   users in both years as `HARMONISATION.md` requires, with the n of each year, the six levels of the attitude
-  in both years, and the limits. A fixed note says that `AITrust` cannot be compared with `AIAcc`: the 2026
+  in both years (shown, not compared one by one: the caption says that the 2025 "Favorable" is a stronger word than
+  the 2026 "Somewhat favorable"), and the limits. A fixed note says that `AITrust` cannot be compared with `AIAcc`: the 2026
   question asks in which situations the output is trusted, the 2025 one how much its accuracy is trusted,
   with different answers, so there is no honest mapping. The 2025 table has no frequency of use: when that filter
   is active, the page says so and draws nothing.

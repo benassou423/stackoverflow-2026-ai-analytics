@@ -174,7 +174,9 @@ with compare:
         for row in indicators.itertuples():
             st.caption(f"**{row.indicator}.** {row.limit}")
         st.caption("In 2025, \"Favorable\" is renamed \"Somewhat favorable\", \"Indifferent\" \"Neutral\" and "
-                   "\"Unsure\" \"Not sure\" (docs/HARMONISATION.md). The wording of the questions and the "
+                   "\"Unsure\" \"Not sure\" (docs/HARMONISATION.md): the 2025 word \"Favorable\" is a stronger "
+                   "statement than the 2026 \"Somewhat favorable\", so the six levels are shown for each year but not "
+                   "compared one by one; the comparison is the grouped favourable share above. The wording of the questions and the "
                    "volunteers who answer change from one year to the next: a difference is a difference "
                    "between two groups of respondents, not proof of a change among everyone who works in software.")
 

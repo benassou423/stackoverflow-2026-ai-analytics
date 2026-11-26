@@ -52,8 +52,12 @@ of the official Stack Overflow archive, with their schema files.
   answered too (5,688 of 5,729). Both years are therefore limited to respondents with `uses_ai` true, which
   gives 63.5% (n = 12,186) in 2026 and 73.5% (n = 22,716) in 2025. Without this rule the two years would
   describe different groups, and the change would even have the wrong sign.
-- **Limit:** "Somewhat favorable" is a weaker statement than "Favorable"; the grouped share of the two
-  favourable answers is compared, never one level alone.
+- **Limit:** "Somewhat favorable" is a weaker statement than "Favorable"; the compared indicator is the
+  grouped share of the two favourable answers, never one level alone.
+- **Showing the levels:** the Trust page also draws the six levels of each year, one chart per year, with the
+  same population (AI users who answered) and the same filters. The levels are shown, not compared: no
+  difference is computed for a level, and the caption under the charts says that "Favorable" in 2025 is the
+  level named "Somewhat favorable" in 2026 and is a stronger word.
 
 ### 3. How well AI tools handle complex tasks
 

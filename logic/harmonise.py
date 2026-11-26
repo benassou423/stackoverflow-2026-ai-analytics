@@ -62,7 +62,7 @@ COMPARISONS = pd.DataFrame(
          "the rise can come from the wording."),
         ("Favourable attitude towards AI tools", "AISentiment", "AISent",
          "Share of the two favourable answers among respondents who use an AI tool and answered; 2025 labels renamed to the 2026 ones.",
-         "2026 asked only AI users, so 2025 is limited to them too (2025 also asked non-users). \"Somewhat favorable\" is a weaker statement than \"Favorable\": only the grouped share is compared."),
+         "2026 asked only AI users, so 2025 is limited to them too (2025 also asked non-users). \"Somewhat favorable\" is a weaker statement than \"Favorable\": only the grouped share is compared, the six levels are shown but not differenced."),
         ("Handles complex tasks well or good", "AIComplex", "AIComplex",
          "Share of \"Very well\" and \"Good, but not great\" among respondents who use an AI tool and answered; same six answers.",
          "2026 asked only AI users, so 2025 is limited to them too (2025 also asked non-users). \"I don't use AI tools for complex tasks / I don't know\" stays in the denominator in both years."),
