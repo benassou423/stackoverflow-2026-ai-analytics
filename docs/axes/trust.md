@@ -67,7 +67,8 @@ they use none, 10,707 did not answer it):
 The captions therefore say "respondents in work who use an AI tool, who answered the trust question". The
 reasons to avoid AI are the only figure about users and non-users together, and its caption says so. Not every
 user is a coding assistant user (2,146 of the 12,099 who answered the trust question are not), which is why
-the population is "an AI tool" and not "a coding assistant" unless the frequency filter is used.
+the population is "an AI tool" and not "a coding assistant" unless the frequency filter is used or the
+Explore figure is by frequency of use (`AIFreq_1` was asked to coding assistant users only: its caption says so).
 
 ## Filters
 
@@ -97,7 +98,8 @@ and are applied to every view.
   with different answers, so there is no honest mapping. The 2025 table has no frequency of use: when that filter
   is active, the page says so and draws nothing.
 - **Data.** The table behind every figure with its n: the ladder, the indicator by group (with the groups
-  that are not drawn), the reasons, and the 2025 comparison when it is on.
+  that are not drawn), the reasons, and the 2025 comparison when it is on. A share resting on fewer than 100
+  respondents is left blank in these tables as in the figures; the counts stay.
 
 ## What is not shown, and why
 
