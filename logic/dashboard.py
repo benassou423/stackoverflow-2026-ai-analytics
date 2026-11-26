@@ -48,9 +48,11 @@ def compute_kpis(respondents: pd.DataFrame) -> dict:
 def claim_holds(kpis: dict) -> bool:
     """Whether the message of the dashboard is true for these indicators: a majority use a coding
     assistant, a majority of them daily, and trusting it for important decisions is at most half as
-    common as trusting it when the output is easy to verify. False when an indicator is missing."""
+    common as trusting it when the output is easy to verify. False when an indicator is missing or
+    rests on fewer than MIN_RESPONDENTS respondents."""
     needed = ["share_coding_assistant", "share_daily", "share_trust_important", "share_trust_verify"]
-    if any(kpis[key] is None for key in needed):
+    sizes = [kpis["n_ai_answered"], kpis["n_assistant_users"], kpis["n_trust_answered"]]
+    if any(kpis[key] is None for key in needed) or min(sizes) < common.MIN_RESPONDENTS:
         return False
     return (kpis["share_coding_assistant"] >= 0.5 and kpis["share_daily"] >= 0.5
             and kpis["share_trust_important"] <= kpis["share_trust_verify"] / 2)
@@ -82,9 +84,9 @@ def _indicator(values: pd.Series, test=None):
 def compare_years(respondents_2026: pd.DataFrame, respondents_2025: pd.DataFrame) -> pd.DataFrame:
     """The harmonised indicators of the dashboard, one row per indicator, as defined in
     docs/HARMONISATION.md. Columns: indicator, share_2026, n_2026, enough_2026, share_2025, n_2025,
-    enough_2025, limit (what a reader must keep in mind). enough is true when n reaches
-    MIN_RESPONDENTS; a share with enough false must not be shown. Both tables must already have
-    the same filters applied."""
+    enough_2025, change (share_2026 - share_2025 as a fraction, None unless both years are enough),
+    limit (what a reader must keep in mind). enough is true when n reaches MIN_RESPONDENTS; a share
+    with enough false must not be shown. Both tables must already have the same filters applied."""
     indicators = [
         ("Uses at least one AI tool", "uses_ai", None),
         ("Favourable attitude towards AI tools", "AISentiment", lambda a: a.isin(harmonise.FAVOURABLE)),
@@ -95,8 +97,10 @@ def compare_years(respondents_2026: pd.DataFrame, respondents_2025: pd.DataFrame
     for name, column, test in indicators:
         share_2026, n_2026 = _indicator(respondents_2026[column], test)
         share_2025, n_2025 = _indicator(respondents_2025[column], test)
+        enough_2026, enough_2025 = (n >= common.MIN_RESPONDENTS for n in (n_2026, n_2025))
         rows.append({"indicator": name,
-                     "share_2026": share_2026, "n_2026": n_2026, "enough_2026": n_2026 >= common.MIN_RESPONDENTS,
-                     "share_2025": share_2025, "n_2025": n_2025, "enough_2025": n_2025 >= common.MIN_RESPONDENTS,
+                     "share_2026": share_2026, "n_2026": n_2026, "enough_2026": enough_2026,
+                     "share_2025": share_2025, "n_2025": n_2025, "enough_2025": enough_2025,
+                     "change": share_2026 - share_2025 if enough_2026 and enough_2025 else None,
                      "limit": limits[name]})
     return pd.DataFrame(rows)

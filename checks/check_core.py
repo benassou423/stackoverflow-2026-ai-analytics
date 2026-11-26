@@ -100,6 +100,7 @@ def check_year_comparison():
         assert (pct(row["share_2026"]), row["n_2026"]) == (share_2026, n_2026), name
         assert (pct(row["share_2025"]), row["n_2025"]) == (share_2025, n_2025), name
         assert row["enough_2026"] and row["enough_2025"] and row["limit"]
+        assert abs(row["change"] - (row["share_2026"] - row["share_2025"])) < 1e-12
 
 
 def check_harmonised_2025():
@@ -182,10 +183,12 @@ def check_empty_and_tiny_selections():
     assert common.filter_respondents(empty, "France", ["20 to 499"]).empty
     compared = dashboard.compare_years(empty, population(2025).iloc[0:0])
     assert compared["share_2026"].isna().all() and not compared["enough_2025"].any()
+    assert compared["change"].isna().all()
     nobody = common.filter_respondents(population(), "France", ["5,000 or more"], ["Under 5 years"])
     assert 0 <= len(nobody) < common.MIN_RESPONDENTS
     tiny = dashboard.compute_kpis(nobody)
-    assert tiny["n_ai_answered"] <= len(nobody)
+    assert tiny["n_ai_answered"] <= len(nobody) < common.MIN_RESPONDENTS
+    assert not dashboard.claim_holds(tiny), "the message is never claimed on fewer than 100 respondents"
     by_band = common.share_by_group(common.filter_respondents(population(), "France"),
                                     population()["uses_ai"], "experience_band")
     assert not by_band["enough"].all(), "France is too small for some bands: they must be flagged"
