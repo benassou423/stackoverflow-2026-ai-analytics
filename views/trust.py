@@ -183,7 +183,8 @@ with data_tab:
     # A share under the minimum is blanked here as in the figures; the counts stay.
     ladder, _ = trust.trust_ladder(selection)
     st.subheader("Trust ladder")
-    st.dataframe(ladder[["answer", "respondents", "share"]].assign(share=ladder["share"].where(n_trust >= common.MIN_RESPONDENTS)),
+    st.dataframe(ladder[["answer", "respondents", "share"]].assign(
+        share=ladder["share"] if n_trust >= common.MIN_RESPONDENTS else float("nan")),
                  hide_index=True,
                  column_config={"answer": "Answer (AITrust)", "respondents": "Respondents",
                                 "share": st.column_config.NumberColumn("Share", format="percent")})
@@ -199,7 +200,8 @@ with data_tab:
                           2026, n_groups, note="a group under the minimum is listed here and not drawn")
 
     st.subheader("Reasons to avoid AI at work")
-    st.dataframe(reasons.assign(share=reasons["share"].where(n_avoid >= common.MIN_RESPONDENTS)), hide_index=True,
+    st.dataframe(reasons.assign(
+        share=reasons["share"] if n_avoid >= common.MIN_RESPONDENTS else float("nan")), hide_index=True,
                  column_config={"answer": "Answer (AIAvoid)", "respondents": "Respondents",
                                 "share": st.column_config.NumberColumn("Share", format="percent")})
     ui.population_caption(who_avoid + " who answered the question on avoiding AI", 2026, n_avoid)
@@ -217,8 +219,8 @@ with data_tab:
                               min(indicators["n_2026"].min(), indicators["n_2025"].min()),
                               note="n of each year in the columns n_2026 and n_2025")
         st.dataframe(levels.assign(
-            share_2026=levels["share_2026"].where(n_2026 >= common.MIN_RESPONDENTS),
-            share_2025=levels["share_2025"].where(n_2025 >= common.MIN_RESPONDENTS)), hide_index=True)
+            share_2026=levels["share_2026"] if n_2026 >= common.MIN_RESPONDENTS else float("nan"),
+            share_2025=levels["share_2025"] if n_2025 >= common.MIN_RESPONDENTS else float("nan")), hide_index=True)
         ui.population_caption(who + ", who answered the attitude question", "2025 and 2026",
                               min(n_2026, n_2025), note=f"n = {n_2026:,} in 2026 and {n_2025:,} in 2025")
 
