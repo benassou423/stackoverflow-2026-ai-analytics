@@ -44,8 +44,8 @@ FREQUENCY_CHOICES = ["Daily", "Weekly", "Monthly or Infrequent"]       # AIFreq_
 
 # The indicators the reader can explore: name -> (column, answers that count as true).
 INDICATORS = {
-    "Favourable attitude towards AI tools": ("AISentiment", harmonise.FAVOURABLE),
     "Trusts AI output for many tasks": ("AITrust", MANY_TASKS),
+    "Favourable attitude towards AI tools": ("AISentiment", harmonise.FAVOURABLE),
     "Handles complex tasks well or good": ("AIComplex", harmonise.COMPLEX_WELL),
 }
 # The dimensions the reader can choose: name -> column of the table.
