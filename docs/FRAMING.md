@@ -63,11 +63,11 @@ Each axis is one page of the app, built on its own branch, with its own filters 
 
 | # | Axis | Branch | Owner | The reader's question | Survey questions used |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Adoption | `axis/adoption` | Benjamin Assouline | Who already uses AI tools at work, which kind, how often? | `AISelect`, `AIFreq_1` to `AIFreq_4`, `AIDaily` |
+| 1 | Adoption | `axis/adoption` | To be assigned | Who already uses AI tools at work, which kind, how often? | `AISelect`, `AIFreq_1` to `AIFreq_4`, `AIDaily` |
 | 2 | Trust | `axis/trust` | Benjamin Assouline | How far do respondents trust what the assistants produce? | `AITrust`, `AISentiment`, `AIComplex`, `AIAvoid` |
-| 3 | Tools | `axis/tools` | Benjamin Assouline | Which assistants and model vendors should be shortlisted? | `AICodeAgent*`, `LLM*` |
-| 4 | Use cases | `axis/use-cases` | Benjamin Assouline | For which tasks does AI help, and where is it refused? | `AIWork*`, `AIImpact_1` to `_7`, `AISat_1` to `_7` |
-| 5 | Risks and governance | `axis/governance` | Benjamin Assouline | What goes wrong, how is output checked, how do organisations frame AI use? | `Disruption`, `AIWorkNext`, `AIUse`, `AITry`, `AIToken`, `AIAdopt` |
+| 3 | Tools | `axis/tools` | To be assigned | Which assistants and model vendors should be shortlisted? | `AICodeAgent*`, `LLM*` |
+| 4 | Use cases | `axis/use-cases` | To be assigned | For which tasks does AI help, and where is it refused? | `AIWork*`, `AIImpact_1` to `_7`, `AISat_1` to `_7` |
+| 5 | Risks and governance | `axis/governance` | To be assigned | What goes wrong, how is output checked, how do organisations frame AI use? | `Disruption`, `AIWorkNext`, `AIUse`, `AITry`, `AIToken`, `AIAdopt` |
 
 Filters and views of each axis:
 
