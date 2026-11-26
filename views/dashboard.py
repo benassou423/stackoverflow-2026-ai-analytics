@@ -125,6 +125,10 @@ with message:
     c4.metric("Trust for important decisions", ui.percent(kpis["share_trust_important"], kpis["n_trust_answered"]),
               help=f"Share of the {kpis['n_trust_answered']:,} respondents who answered the trust question "
                    "and trust AI output for many tasks, including important work decisions.")
+    ui.population_caption(who, 2026, kpis["n_ai_answered"],
+                          note=f"use a coding assistant: the respondents who answered the AI tools question · daily: "
+                               f"the {kpis['n_daily_answered']:,} who use a coding assistant and answered the frequency "
+                               f"question · trust: the {kpis['n_trust_answered']:,} who answered the trust question")
 
     gap = dashboard.adoption_trust_gap(selection)
     figure_title = ("Respondents use assistants far more than they trust them for important decisions"
