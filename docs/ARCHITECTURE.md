@@ -1,6 +1,7 @@
 # Technical architecture
 
-Step 3 of the project. One rule organises everything: **no Streamlit in the logic, no analysis in the
+Step 3 of the project. The five axis pages and their modules are **planned, not built yet**: they are marked
+"planned" below, and only the dashboard exists today. One rule organises everything: **no Streamlit in the logic, no analysis in the
 interface.** The package `logic/` decides what is true (who counts, how a share is computed); `app.py`,
 `views/` and `ui.py` decide what is shown. Every function of `logic/` can be called from a terminal,
 without starting the app.
@@ -8,25 +9,25 @@ without starting the app.
 ## Files
 
 ```
-app.py                         entry point: page configuration and menu of the six pages
+app.py                         entry point: page configuration and menu of the pages
 views/
   dashboard.py                 main dashboard (the page the app opens on)
-  adoption.py                  axis 1
-  trust.py                     axis 2
-  tools.py                     axis 3
-  use_cases.py                 axis 4
-  governance.py                axis 5
-ui.py                          Streamlit helpers shared by the six pages
+  adoption.py                  axis 1, planned
+  trust.py                     axis 2, planned
+  tools.py                     axis 3, planned
+  use_cases.py                 axis 4, planned
+  governance.py                axis 5, planned
+ui.py                          Streamlit helpers shared by the pages
 logic/                         the analysis, no Streamlit inside
   data.py                      files, download, population, derived columns
   harmonise.py                 2025 answers brought to the 2026 form
   common.py                    filters and share computations shared by every page
   dashboard.py                 indicators of the main dashboard
-  adoption.py, trust.py, tools.py, usecases.py, governance.py    one module per axis
+  adoption.py, trust.py, tools.py, usecases.py, governance.py    one module per axis, planned
 get_data.py                    downloads the survey files into data/
 checks/                        assert-based checks of the logic, run in a terminal
 notebooks/                     exploration of the 2026 file, comparison with 2025
-docs/                          framing, architecture, harmonisation, decisions
+docs/                          framing, architecture, harmonisation, decisions (docs/axes/: planned)
 data/                          the survey files, downloaded, never committed
 ```
 
@@ -34,32 +35,38 @@ data/                          the survey files, downloaded, never committed
 
 | Feature | Interface | Logic |
 | --- | --- | --- |
-| Download the data | `get_data.py` | `data.download_data` |
+| Download the data | `get_data.py`; `ui.get_respondents` when a file is missing | `data.download_data`, `data.missing_files` |
 | Build the population (respondents in work) | `ui.get_respondents` | `data.load_respondents`, `data.population_funnel` |
-| Bring 2025 to the 2026 form | | `harmonise.harmonise_2025` |
+| Bring 2025 to the 2026 form | | `harmonise.harmonise_2025`; `harmonise.COMPARISONS` is the table of rules shown in the Compare tab |
 | Menu of the pages | `app.py` (`st.navigation`) | |
-| Shared filter Countries, reset button | `ui.shared_filters`, `ui.reset_button` | `common.filter_respondents` |
+| Shared filter Countries, reset button | `ui.shared_filters`, `ui.reset_button` | `common.filter_respondents` (also filters on `roles`, 2026 only, for the axes) |
 | Population shown under every figure | `ui.population_caption` | the `n` returned by every share function |
 | Minimum number of respondents | `ui.require_minimum` | `common.MIN_RESPONDENTS` |
+| A share as text, "n/a" when not computable or under the minimum | `ui.percent` | |
+| A change against 2025 as text, nothing when a year is under the minimum | `ui.points_vs_2025` | |
+| The one chart of the app: horizontal bars of shares, with the n of each bar | `ui.share_bars` | |
 | Shares of a single-answer question | | `common.single_choice_shares` |
 | Shares of a multiple-answer question | | `common.multi_choice_shares`, `common.selected` |
 | A share by group | | `common.share_by_group` |
 | Main dashboard: indicators, key figure, 2025 comparison | `views/dashboard.py` | `dashboard.compute_kpis`, `dashboard.adoption_trust_gap`, `dashboard.compare_years` |
-| Axis 1 Adoption | `views/adoption.py` | `adoption.py` |
-| Axis 2 Trust | `views/trust.py` | `trust.py` |
-| Axis 3 Tools | `views/tools.py` | `tools.py` |
-| Axis 4 Use cases | `views/use_cases.py` | `usecases.py` |
-| Axis 5 Risks and governance | `views/governance.py` | `governance.py` |
+| Title and figure title that only claim what the selection supports | `views/dashboard.py` | `dashboard.claim_holds` (rule: [`DECISIONS.md`](DECISIONS.md) section 7), `dashboard.KEY_BAR` (the bar in the accent colour) |
+| Axis 1 Adoption (planned) | `views/adoption.py` | `adoption.py` |
+| Axis 2 Trust (planned) | `views/trust.py` | `trust.py` |
+| Axis 3 Tools (planned) | `views/tools.py` | `tools.py` |
+| Axis 4 Use cases (planned) | `views/use_cases.py` | `usecases.py` |
+| Axis 5 Risks and governance (planned) | `views/governance.py` | `governance.py` |
 
-The six pages are Streamlit pages declared in `app.py` with `st.navigation`: the dashboard first, then
-the five axes. An axis is two files of its own (one view, one logic module), which is what lets each axis
-live on its own branch and be merged without touching the others.
+The pages are Streamlit pages declared in `app.py` with `st.navigation`: the dashboard first, then
+the axes whose file exists (`app.py` adds an axis to the menu only when its view is in the repository).
+The target is six pages. An axis is two files of its own (one view, one logic module), which is what lets
+each axis live on its own branch and be merged without touching the others.
 
 ## The flow of the data
 
 ```
 Stack Overflow archive (GitHub, Git LFS)
         |  get_data.py  ->  data.download_data()            once, 122 MB + 141 MB
+        |  (ui.get_respondents does the same when a file is missing)
         v
 data/survey_2026.csv            data/survey_2025.csv
         |                               |
@@ -94,7 +101,7 @@ Derived columns added by `data.load_respondents`, the same for both years:
 
 | What | How | Why |
 | --- | --- | --- |
-| `ui.get_respondents(year)` | `@st.cache_data` | Reading and preparing a 122 MB file takes about a second; the result is a value computed from a file, public data, the same for every reader |
+| `ui.get_respondents(year)` | `@st.cache_data` | Reading and preparing a 122 MB file takes about a second; the result is a value computed from a file, public data, the same for every reader. When a survey file is missing, it first downloads the four files (`data.download_data`), so a deployed copy works with an empty `data/` folder; concurrent readers wait for the first download |
 | `ui.get_funnel(year)` | `@st.cache_data` | Never depends on the filters |
 | Filtering and shares | not cached | A few milliseconds on 25,000 rows, and thousands of possible combinations of filters would each keep a copy in memory |
 
@@ -116,6 +123,7 @@ The filters that belong to one axis come back to their default values when the r
 
 - The common core is built on `main`: data, population, harmonisation, shared logic, `ui.py`, main
   dashboard.
-- Each axis is built on its branch (`axis/adoption`, `axis/trust`, `axis/tools`, `axis/use-cases`,
-  `axis/governance`) and merged into `main` with a merge commit. An axis adds its view, its logic module,
-  its check and its notes in `docs/axes/`; it does not edit the files of the core.
+- Planned: each axis is built on its branch (`axis/adoption`, `axis/trust`, `axis/tools`, `axis/use-cases`,
+  `axis/governance`, not created yet) and merged into `main` with a merge commit. An axis adds its view, its
+  logic module, its check and its notes in `docs/axes/` (not created yet); it does not edit the files of the
+  core.
