@@ -63,8 +63,7 @@ def check_dashboard_all_countries():
     k = dashboard.compute_kpis(population())
     assert k["n_respondents"] == 24866
     assert (k["n_ai_answered"], pct(k["share_uses_ai"]), pct(k["share_coding_assistant"])) == (14159, 86.7, 71.3)
-    assert (k["n_assistant_users"], pct(k["share_daily"])) == (10099, 75.0)
-    assert k["n_daily_answered"] == 10041
+    assert (k["n_daily_answered"], pct(k["share_daily"])) == (10041, 75.5)
     assert (k["n_trust_answered"], pct(k["share_trust_important"]), pct(k["share_trust_verify"])) == (12099, 6.8, 48.6)
 
 
@@ -73,7 +72,7 @@ def check_dashboard_france():
     k = dashboard.compute_kpis(common.filter_respondents(population(), "France"))
     assert k["n_respondents"] == 661
     assert (k["n_ai_answered"], pct(k["share_uses_ai"]), pct(k["share_coding_assistant"])) == (535, 77.9, 62.6)
-    assert pct(k["share_daily"]) == 72.5
+    assert (k["n_daily_answered"], pct(k["share_daily"])) == (335, 72.5)
     assert (k["n_trust_answered"], pct(k["share_trust_important"]), pct(k["share_trust_verify"])) == (412, 5.6, 48.5)
 
 

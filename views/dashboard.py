@@ -41,7 +41,7 @@ elif is_default:
     title = CLAIM
 elif dashboard.claim_holds(kpis):
     title = (f"In this selection, {ui.percent(kpis['share_coding_assistant'], kpis['n_ai_answered'], 0)} of respondents "
-             f"use an AI coding assistant, {ui.percent(kpis['share_daily'], kpis['n_assistant_users'], 0)} of them "
+             f"use an AI coding assistant, {ui.percent(kpis['share_daily'], kpis['n_daily_answered'], 0)} of them "
              f"every day; only {ui.percent(kpis['share_trust_important'], kpis['n_trust_answered'], 0)} trust AI "
              "output for important work decisions")
 else:
@@ -76,8 +76,8 @@ with population:
         "**One n per question.** Many respondents stop before the end of the questionnaire, so each "
         "question was answered by a different number of respondents. Every figure shows the number who "
         "answered its own question, after the filters.\n\n"
-        "**Daily use.** Counted among the respondents who use a coding assistant; those who skipped the "
-        "frequency question count as not daily.\n\n"
+        "**Daily use.** Counted among the respondents who use a coding assistant and answered the "
+        "frequency question; those who skipped it are left out of this share.\n\n"
         f"**Minimum of {common.MIN_RESPONDENTS} respondents.** A share on fewer respondents is not drawn: "
         "at n = 100 a share near 50% is known to about ±10 points (2 × √(0.5 × 0.5 / 100)), the widest "
         "margin we accept when comparing groups.\n\n"
@@ -119,10 +119,9 @@ with message:
     c2.metric("Use a coding assistant", ui.percent(kpis["share_coding_assistant"], kpis["n_ai_answered"]),
               help=f"Share of the {kpis['n_ai_answered']:,} respondents who answered the AI tools question "
                    "and ticked \"AI coding assistants or coding agents\".")
-    c3.metric("Daily, among users", ui.percent(kpis["share_daily"], kpis["n_assistant_users"]),
-              help=f"Share of the {kpis['n_assistant_users']:,} respondents who use a coding assistant and "
-                   f"use it daily. {kpis['n_assistant_users'] - kpis['n_daily_answered']:,} of them skipped the "
-                   "frequency question and count as not daily.")
+    c3.metric("Daily, among users", ui.percent(kpis["share_daily"], kpis["n_daily_answered"]),
+              help=f"Share of the {kpis['n_daily_answered']:,} respondents who use a coding assistant and "
+                   "answered the frequency question who use it daily. Those who skipped it are left out.")
     c4.metric("Trust for important decisions", ui.percent(kpis["share_trust_important"], kpis["n_trust_answered"]),
               help=f"Share of the {kpis['n_trust_answered']:,} respondents who answered the trust question "
                    "and trust AI output for many tasks, including important work decisions.")
@@ -143,9 +142,8 @@ with message:
                 f"**And in France?** Among the {france['n_ai_answered']:,} respondents in work living in France"
                 f"{filters_text} who answered the AI tools question, {ui.percent(france['share_uses_ai'], france['n_ai_answered'])} "
                 f"use at least one AI tool and {ui.percent(france['share_coding_assistant'], france['n_ai_answered'])} "
-                f"a coding assistant, "
-                f"{ui.percent(france['share_daily'], france['n_assistant_users'])} of those daily "
-                f"(n = {france['n_assistant_users']:,}). Of the {france['n_trust_answered']:,} who answered the trust "
+                f"a coding assistant; among the {france['n_daily_answered']:,} users who answered the frequency "
+                f"question, {ui.percent(france['share_daily'], france['n_daily_answered'])} use it daily. Of the {france['n_trust_answered']:,} who answered the trust "
                 f"question, {ui.percent(france['share_trust_important'], france['n_trust_answered'])} trust it for "
                 f"important work decisions and {ui.percent(france['share_trust_verify'], france['n_trust_answered'])} "
                 "when the output is easy to verify.")

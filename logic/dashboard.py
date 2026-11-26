@@ -23,22 +23,20 @@ def compute_kpis(respondents: pd.DataFrame) -> dict:
     next to the number of respondents who answered its question.
     - n_respondents: respondents in the selection
     - n_ai_answered, share_uses_ai, share_coding_assistant: the AI tools question (AISelect)
-    - n_assistant_users, share_daily: among respondents who use a coding assistant, the share
-      who use one daily (AIFreq_1); n_daily_answered of them answered the frequency question, and
-      those who skipped it count as not daily
+    - n_daily_answered, share_daily: among respondents who use a coding assistant and answered the
+      frequency question (AIFreq_1), the share who use one daily; n_daily_answered is that number
     - n_trust_answered, share_trust_important, share_trust_verify: the trust question (AITrust)"""
     uses_ai = respondents["uses_ai"].dropna().astype(bool)
     coding = common.selected(respondents, "AISelect", common.CODING_ASSISTANT)
-    users = respondents.loc[coding[coding].index]
+    frequency = respondents.loc[coding[coding].index, "AIFreq_1"].dropna()
     trust = respondents["AITrust"].dropna()
     return {
         "n_respondents": len(respondents),
         "n_ai_answered": len(uses_ai),
         "share_uses_ai": _share(uses_ai),
         "share_coding_assistant": _share(coding),
-        "n_assistant_users": len(users),
-        "n_daily_answered": int(users["AIFreq_1"].notna().sum()),
-        "share_daily": _share(users["AIFreq_1"] == "Daily"),
+        "n_daily_answered": len(frequency),
+        "share_daily": _share(frequency == "Daily"),
         "n_trust_answered": len(trust),
         "share_trust_important": _share(trust == common.TRUST_IMPORTANT),
         "share_trust_verify": _share(trust == common.TRUST_VERIFY),
@@ -51,7 +49,7 @@ def claim_holds(kpis: dict) -> bool:
     common as trusting it when the output is easy to verify. False when an indicator is missing or
     rests on fewer than MIN_RESPONDENTS respondents."""
     needed = ["share_coding_assistant", "share_daily", "share_trust_important", "share_trust_verify"]
-    sizes = [kpis["n_ai_answered"], kpis["n_assistant_users"], kpis["n_trust_answered"]]
+    sizes = [kpis["n_ai_answered"], kpis["n_daily_answered"], kpis["n_trust_answered"]]
     if any(kpis[key] is None for key in needed) or min(sizes) < common.MIN_RESPONDENTS:
         return False
     return (kpis["share_coding_assistant"] >= 0.5 and kpis["share_daily"] >= 0.5

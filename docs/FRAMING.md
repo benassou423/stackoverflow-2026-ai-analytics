@@ -29,7 +29,7 @@ Figures behind the message (Stack Overflow Developer Survey 2026, respondents in
 | --- | --- | --- |
 | Use at least one AI tool at work | 86.7% (n = 14,159) | 77.9% (n = 535) |
 | Use an AI coding assistant or coding agent at work | 71.3% (n = 14,159) | 62.6% (n = 535) |
-| Use it daily, among those who use one | 75.0% | 72.5% |
+| Use it daily, among those who use one and answered the frequency question | 75.5% (n = 10,041) | 72.5% (n = 335) |
 | Trust AI output for many tasks, including important work decisions | 6.8% (n = 12,099) | 5.6% (n = 412) |
 | Trust it when the output is easy to verify | 48.6% (n = 12,099) | 48.5% (n = 412) |
 

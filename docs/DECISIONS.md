@@ -7,7 +7,7 @@ The axes add their own notes in `docs/axes/`.
 
 **Coding assistants are already everyday tools, but trust stops where verification stops.**
 Among the 24,866 respondents in work of the 2026 survey, 71.3% of those who answered the AI tools question
-(n = 14,159) use an AI coding assistant, 75.0% of those users every day; only 6.8% of the 12,099 who
+(n = 14,159) use an AI coding assistant, 75.5% of those users every day; only 6.8% of the 12,099 who
 answered the trust question trust AI output for important work decisions, against 48.6% when the output is
 easy to verify. For the sponsor, licences are not the difficulty: the budget to plan is the time to review
 and verify what the assistants produce. Details: [`FRAMING.md`](FRAMING.md).
@@ -57,9 +57,9 @@ belong to their page and come back to their default when the reader leaves it.
 - **Respondents in work** matching the filters: the base of everything else.
 - **Use a coding assistant:** share who ticked "AI coding assistants or coding agents" among those who
   answered the AI tools question. This is the adoption claim of the message.
-- **Daily, among users:** share with `AIFreq_1` = "Daily" among the respondents who use a coding assistant.
-  The 58 users who skipped the frequency question count as not daily (75.0%; among the 10,041 who answered
-  it is 75.5%). We keep the first because it is the figure of the framing, and say so in the help text.
+- **Daily, among users:** share with `AIFreq_1` = "Daily" among the respondents who use a coding assistant
+  and answered the frequency question (75.5%, n = 10,041). The 58 users who skipped it are left out of this
+  share, as for every other share of the app: the n shown is the number who answered.
 - **Trust for important decisions:** share of "I trust it for many tasks, including important work
   decisions" among those who answered the trust question. This is the trust claim of the message.
 - **Key figure:** four bars from adoption to trust (use any AI tool, use a coding assistant, trust when easy
