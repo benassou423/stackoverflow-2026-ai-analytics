@@ -1,7 +1,7 @@
 """How the 2025 answers are brought to the 2026 form. No Streamlit inside.
 
-The rules are written in docs/HARMONISATION.md. This is the only module that knows the
-2025 column names: everything else reads the table returned by harmonise_2025.
+The rules are written in docs/HARMONISATION.md. This is the only module that brings the
+2025 answers to the 2026 form (data.py reads the file): everything else reads the table returned by harmonise_2025.
 """
 import pandas as pd
 

@@ -2,7 +2,8 @@
 
 The questionnaire changed between the two editions. A comparison is shown in the app only when the
 question and its answers can be brought to a common form, and the rule is written here. The code that
-applies these rules is `logic/harmonise.py`, and nothing else in the project reads the 2025 file.
+applies these rules is `logic/harmonise.py`: `logic/data.py` reads the 2025 file, and `harmonise.py` is the
+only place that brings its answers to the 2026 form.
 
 Source files: `packages/archive/2026/survey_results_public.csv` and `packages/archive/2025/results.csv`
 of the official Stack Overflow archive, with their schema files.
