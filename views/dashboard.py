@@ -76,6 +76,9 @@ with population:
         "**One n per question.** Many respondents stop before the end of the questionnaire, so each "
         "question was answered by a different number of respondents. Every figure shows the number who "
         "answered its own question, after the filters.\n\n"
+        "**Trust.** The trust question was asked only to respondents who use an AI tool: non-users were not "
+        "asked, and the respondents who skipped it are left out. In the table above, the step on the trust "
+        "question removes both groups.\n\n"
         "**Daily use.** Counted among the respondents who use a coding assistant and answered the "
         "frequency question; those who skipped it are left out of this share.\n\n"
         f"**Minimum of {common.MIN_RESPONDENTS} respondents.** A share on fewer respondents is not drawn: "
@@ -123,12 +126,13 @@ with message:
               help=f"Share of the {kpis['n_daily_answered']:,} respondents who use a coding assistant and "
                    "answered the frequency question who use it daily. Those who skipped it are left out.")
     c4.metric("Trust for important decisions", ui.percent(kpis["share_trust_important"], kpis["n_trust_answered"]),
-              help=f"Share of the {kpis['n_trust_answered']:,} respondents who answered the trust question "
-                   "and trust AI output for many tasks, including important work decisions.")
+              help=f"Share of the {kpis['n_trust_answered']:,} respondents who use an AI tool and answered the "
+                   "trust question (non-users were not asked) and trust AI output for many tasks, including important work decisions.")
     ui.population_caption(who, 2026, kpis["n_ai_answered"],
                           note=f"use a coding assistant: the respondents who answered the AI tools question · daily: "
                                f"the {kpis['n_daily_answered']:,} who use a coding assistant and answered the frequency "
-                               f"question · trust: the {kpis['n_trust_answered']:,} who answered the trust question")
+                               f"question · trust: the {kpis['n_trust_answered']:,} who use an AI tool and answered the trust "
+                               "question (non-users were not asked)")
 
     gap = dashboard.adoption_trust_gap(selection)
     figure_title = ("Respondents use assistants far more than they trust them for important decisions"
@@ -137,7 +141,8 @@ with message:
                   highlight=[dashboard.KEY_BAR], ns=gap["n"].tolist())
     ui.population_caption(who, 2026, kpis["n_ai_answered"],
                           note=f"use: respondents who answered the AI tools question; trust: the "
-                               f"{kpis['n_trust_answered']:,} who answered the trust question")
+                               f"{kpis['n_trust_answered']:,} who use an AI tool and answered the trust question "
+                               "(non-users were not asked, so the bars have different bases)")
 
     if countries == common.ALL_COUNTRIES:
         france = dashboard.compute_kpis(common.filter_respondents(respondents, "France", org_sizes, experience))
