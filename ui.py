@@ -1,4 +1,4 @@
-"""Streamlit helpers shared by the pages: data access, shared filter, captions, one bar chart.
+"""Streamlit helpers shared by the pages: data access, shared filter, captions, the standard bar chart.
 
 No analysis here: what is true is decided in logic/. These helpers only show it.
 """
@@ -98,7 +98,7 @@ def points_vs_2025(change):
     return f"{100 * change:+.1f} points vs 2025"
 
 
-# ---------------------------------------------------------------- the one chart of the app
+# ---------------------------------------------------------------- the standard chart of the app
 def share_bars(labels, shares, title, highlight=(), ns=None):
     """Horizontal bars of shares, first label at the top, shown with st.pyplot.
     labels: one text per bar. shares: fractions between 0 and 1 (None or NaN when not computable).
