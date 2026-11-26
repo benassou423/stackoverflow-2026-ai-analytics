@@ -87,12 +87,12 @@ def check_key_figure_table():
 
 
 def check_year_comparison():
-    """The three harmonised indicators of 2025 and 2026, with their n."""
+    """The three harmonised indicators of 2025 and 2026, with their n (attitude and complex tasks: AI users only)."""
     table = dashboard.compare_years(population(), population(2025)).set_index("indicator")
     expected = {
         "Uses at least one AI tool": (86.7, 14159, 80.0, 28632),
-        "Favourable attitude towards AI tools": (63.5, 12186, 61.4, 28435),
-        "Handles complex tasks well or good": (56.0, 12120, 29.7, 28291),
+        "Favourable attitude towards AI tools": (63.5, 12186, 73.5, 22716),
+        "Handles complex tasks well or good": (56.0, 12120, 35.8, 22630),
     }
     assert list(table.index) == list(expected)
     for name, (share_2026, n_2026, share_2025, n_2025) in expected.items():
@@ -101,6 +101,16 @@ def check_year_comparison():
         assert (pct(row["share_2025"]), row["n_2025"]) == (share_2025, n_2025), name
         assert row["enough_2026"] and row["enough_2025"] and row["limit"]
         assert abs(row["change"] - (row["share_2026"] - row["share_2025"])) < 1e-12
+
+
+def check_comparison_same_population():
+    """The attitude and complex-tasks questions are compared among AI users: 2026 asked only them."""
+    for column in ("AISentiment", "AIComplex"):
+        assert population()[column][population()["uses_ai"] == False].notna().sum() == 0
+        assert population(2025)[column][population(2025)["uses_ai"] == False].notna().sum() > 5000
+    table = dashboard.compare_years(population(), population(2025)).set_index("indicator")
+    assert table.loc["Favourable attitude towards AI tools", "change"] < 0       # not +2.0 points
+    assert table.loc["Handles complex tasks well or good", "change"] > 0.2
 
 
 def check_year_comparison_partial():

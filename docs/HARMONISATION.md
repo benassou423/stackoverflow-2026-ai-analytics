@@ -46,15 +46,23 @@ of the official Stack Overflow archive, with their schema files.
 | Not sure | Unsure |
 
 - **Common form:** the 2026 labels. Compared indicator: share of favourable answers (the first two rows)
-  among the respondents who answered.
+  among the respondents who use at least one AI tool (`uses_ai` true) and answered.
+- **Who was asked:** in 2026 only AI users (none of the 1,880 non-users in work answered); in 2025 non-users
+  answered too (5,688 of 5,729). Both years are therefore limited to respondents with `uses_ai` true, which
+  gives 63.5% (n = 12,186) in 2026 and 73.5% (n = 22,716) in 2025. Without this rule the two years would
+  describe different groups, and the change would even have the wrong sign.
 - **Limit:** "Somewhat favorable" is a weaker statement than "Favorable"; the grouped share of the two
   favourable answers is compared, never one level alone.
 
 ### 3. How well AI tools handle complex tasks
 
 `AIComplex` has the same six answers in both years. Compared indicator: share of "Very well" or "Good,
-but not great" among the respondents who answered. The answer "I don't use AI tools for complex tasks /
-I don't know" stays in the denominator both years.
+but not great" among the respondents who use at least one AI tool and answered, with the same rule as the
+attitude (2026 asked only AI users; 2025 non-users are left out): 56.0% (n = 12,120) in 2026, 35.8%
+(n = 22,630) in 2025. The answer "I don't use AI tools for complex tasks / I don't know" stays in the
+denominator both years.
+
+The same rule applies wherever another page compares these two questions between the two years.
 
 ### 4. Model vendors used
 

@@ -15,7 +15,8 @@ USES_AI_2025 = {
 }
 
 # 2. Attitude: the 2025 labels become the 2026 labels. The compared indicator is the share of
-# the first two (favourable), never one level alone.
+# the first two (favourable), never one level alone. In 2026 only AI users were asked, so 2025 is
+# restricted to AI users too (uses_ai true), in dashboard.compare_years.
 SENTIMENT_2025_TO_2026 = {
     "Very favorable": "Very favorable",
     "Favorable": "Somewhat favorable",
@@ -26,8 +27,9 @@ SENTIMENT_2025_TO_2026 = {
 }
 FAVOURABLE = ["Very favorable", "Somewhat favorable"]
 
-# 3. Complex tasks: same six answers both years. The compared indicator is the share of these two;
-# "I don't use AI tools for complex tasks / I don't know" stays in the denominator.
+# 3. Complex tasks: same six answers both years, asked to AI users only in 2026 (so 2025 is restricted
+# to AI users too). The compared indicator is the share of these two; "I don't use AI tools for
+# complex tasks / I don't know" stays in the denominator.
 COMPLEX_WELL = ["Very well at handling complex tasks", "Good, but not great at handling complex tasks"]
 
 # 4. Model vendors: a 2025 model family becomes the 2026 vendor. A respondent used a vendor when they
@@ -59,11 +61,11 @@ COMPARISONS = pd.DataFrame(
          "2025 asks about the development process, 2026 about the role at work, which is wider: part of "
          "the rise can come from the wording."),
         ("Favourable attitude towards AI tools", "AISentiment", "AISent",
-         "Share of the two favourable answers among respondents who answered; 2025 labels renamed to the 2026 ones.",
-         "\"Somewhat favorable\" is a weaker statement than \"Favorable\": only the grouped share is compared."),
+         "Share of the two favourable answers among respondents who use an AI tool and answered; 2025 labels renamed to the 2026 ones.",
+         "2026 asked only AI users, so 2025 is limited to them too (2025 also asked non-users). \"Somewhat favorable\" is a weaker statement than \"Favorable\": only the grouped share is compared."),
         ("Handles complex tasks well or good", "AIComplex", "AIComplex",
-         "Share of \"Very well\" and \"Good, but not great\" among respondents who answered; same six answers.",
-         "\"I don't use AI tools for complex tasks / I don't know\" stays in the denominator in both years."),
+         "Share of \"Very well\" and \"Good, but not great\" among respondents who use an AI tool and answered; same six answers.",
+         "2026 asked only AI users, so 2025 is limited to them too (2025 also asked non-users). \"I don't use AI tools for complex tasks / I don't know\" stays in the denominator in both years."),
         ("Model vendors used", "LLMHaveWorkedWith", "AIModelsHaveWorkedWith",
          "2025 model families grouped by vendor; a vendor counts when one of its families is ticked.",
          "Only vendors present in both years; the 2025 list names few families per vendor, so a 2025 share can be understated."),

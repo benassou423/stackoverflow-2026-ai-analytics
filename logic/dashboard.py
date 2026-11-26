@@ -86,17 +86,22 @@ def compare_years(respondents_2026: pd.DataFrame, respondents_2025: pd.DataFrame
     docs/HARMONISATION.md. Columns: indicator, share_2026, n_2026, enough_2026, share_2025, n_2025,
     enough_2025, change (share_2026 - share_2025 as a fraction, NaN unless both years are enough),
     limit (what a reader must keep in mind). enough is true when n reaches MIN_RESPONDENTS; a share
-    with enough false must not be shown. Both tables must already have the same filters applied."""
+    with enough false must not be shown. Both tables must already have the same filters applied.
+    The attitude and complex-tasks questions were only asked to AI users in 2026, so both years are
+    restricted to respondents with uses_ai true for these two indicators (docs/HARMONISATION.md)."""
     indicators = [
-        ("Uses at least one AI tool", "uses_ai", None),
-        ("Favourable attitude towards AI tools", "AISentiment", lambda a: a.isin(harmonise.FAVOURABLE)),
-        ("Handles complex tasks well or good", "AIComplex", lambda a: a.isin(harmonise.COMPLEX_WELL)),
+        ("Uses at least one AI tool", "uses_ai", None, False),
+        ("Favourable attitude towards AI tools", "AISentiment", lambda a: a.isin(harmonise.FAVOURABLE), True),
+        ("Handles complex tasks well or good", "AIComplex", lambda a: a.isin(harmonise.COMPLEX_WELL), True),
     ]
     limits = harmonise.COMPARISONS.set_index("Indicator")["Limit"]
     rows = []
-    for name, column, test in indicators:
-        share_2026, n_2026 = _indicator(respondents_2026[column], test)
-        share_2025, n_2025 = _indicator(respondents_2025[column], test)
+    for name, column, test, users_only in indicators:
+        table_2026, table_2025 = respondents_2026, respondents_2025
+        if users_only:
+            table_2026, table_2025 = (t[t["uses_ai"].fillna(False).astype(bool)] for t in (table_2026, table_2025))
+        share_2026, n_2026 = _indicator(table_2026[column], test)
+        share_2025, n_2025 = _indicator(table_2025[column], test)
         enough_2026, enough_2025 = (n >= common.MIN_RESPONDENTS for n in (n_2026, n_2025))
         rows.append({"indicator": name,
                      "share_2026": share_2026, "n_2026": n_2026, "enough_2026": enough_2026,
