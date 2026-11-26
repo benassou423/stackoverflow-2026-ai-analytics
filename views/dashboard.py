@@ -68,6 +68,7 @@ with population:
     st.subheader("How the population is built")
     st.dataframe(ui.get_funnel(2026), hide_index=True,
                  column_config={"step": "Condition", "respondents": "Respondents left", "removed": "Removed"})
+    st.caption("All respondents of the 2026 file, all countries, before the filters of this page.")
     st.markdown(
         "**Population.** Respondents of the 2026 survey who are in work: employed, or independent "
         "contractor, freelancer or self-employed. The AI questions are asked about the role at work, so "
