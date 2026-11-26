@@ -53,9 +53,8 @@ if org_sizes:
     scope.append("organisation size " + ", ".join(org_sizes))
 if experience:
     scope.append("experience " + ", ".join(e.lower() for e in experience))
-who = "Respondents in work" + (f" living in {countries}" if countries != common.ALL_COUNTRIES else "")
-if scope:
-    who += " (" + "; ".join(scope) + ")"
+filters_text = " (" + "; ".join(scope) + ")" if scope else ""
+who = "Respondents in work" + (f" living in {countries}" if countries != common.ALL_COUNTRIES else "") + filters_text
 ui.population_caption(who, 2026, kpis["n_respondents"],
                       note=f"{kpis['n_ai_answered']:,} answered the AI tools question · "
                            f"source: Stack Overflow Developer Survey 2026")
@@ -140,8 +139,8 @@ with message:
         france = dashboard.compute_kpis(common.filter_respondents(respondents, "France", org_sizes, experience))
         if france["n_ai_answered"] >= common.MIN_RESPONDENTS:
             st.info(
-                f"**And in France?** Among the {france['n_ai_answered']:,} respondents in work living in France "
-                f"who answered the AI tools question, {ui.percent(france['share_uses_ai'], france['n_ai_answered'])} "
+                f"**And in France?** Among the {france['n_ai_answered']:,} respondents in work living in France"
+                f"{filters_text} who answered the AI tools question, {ui.percent(france['share_uses_ai'], france['n_ai_answered'])} "
                 f"use at least one AI tool and {ui.percent(france['share_coding_assistant'], france['n_ai_answered'])} "
                 f"a coding assistant, "
                 f"{ui.percent(france['share_daily'], france['n_assistant_users'])} of those daily "
