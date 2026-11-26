@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# The survey data is downloaded by get_data.py, never committed.
+data/*
+!data/.gitkeep
