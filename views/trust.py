@@ -160,7 +160,8 @@ with compare:
             st.warning(f"Too few respondents answered the attitude question in one of the years "
                        f"(2026: {n_2026:,}, 2025: {n_2025:,}): the six levels are not drawn.")
         else:
-            favourable = levels["share_2026"].iloc[:2].sum(), levels["share_2025"].iloc[:2].sum()
+            favourable_row = indicators.set_index("indicator").loc["Favourable attitude towards AI tools"]
+            favourable = favourable_row["share_2026"], favourable_row["share_2025"]
             for column, year, n, share in zip(st.columns(2), (2026, 2025), (n_2026, n_2025), favourable):
                 with column:
                     ui.share_bars(levels["level"].tolist(), levels[f"share_{year}"].tolist(),
