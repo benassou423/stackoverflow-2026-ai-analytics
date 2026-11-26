@@ -160,8 +160,7 @@ with compare:
             st.warning(f"Too few respondents answered the attitude question in one of the years "
                        f"(2026: {n_2026:,}, 2025: {n_2025:,}): the six levels are not drawn.")
         else:
-            favourable_row = indicators.set_index("indicator").loc["Favourable attitude towards AI tools"]
-            favourable = favourable_row["share_2026"], favourable_row["share_2025"]
+            favourable = levels["share_2026"].iloc[:2].sum(), levels["share_2025"].iloc[:2].sum()
             for column, year, n, share in zip(st.columns(2), (2026, 2025), (n_2026, n_2025), favourable):
                 with column:
                     ui.share_bars(levels["level"].tolist(), levels[f"share_{year}"].tolist(),
@@ -177,16 +176,18 @@ with compare:
 
 # ---------------------------------------------------------------- tab 4: data
 with data_tab:
+    # A share under the minimum is blanked here as in the figures; the counts stay.
     ladder, _ = trust.trust_ladder(selection)
     st.subheader("Trust ladder")
-    st.dataframe(ladder[["answer", "respondents", "share"]], hide_index=True,
+    st.dataframe(ladder[["answer", "respondents", "share"]].assign(share=ladder["share"].where(n_trust >= common.MIN_RESPONDENTS)),
+                 hide_index=True,
                  column_config={"answer": "Answer (AITrust)", "respondents": "Respondents",
                                 "share": st.column_config.NumberColumn("Share", format="percent")})
     ui.population_caption(f"{who}, who answered the trust question", 2026, n_trust,
                           note="the share of each answer is among these respondents, \"Not sure\" included")
 
     st.subheader(f"{indicator}, by {dimension.lower()}")
-    st.dataframe(groups, hide_index=True,
+    st.dataframe(groups.assign(share=groups["share"].where(groups["enough"])), hide_index=True,
                  column_config={"group": "Group", "respondents": "Respondents who answered",
                                 "share": st.column_config.NumberColumn("Share", format="percent"),
                                 "enough": f"At least {common.MIN_RESPONDENTS} respondents"})
@@ -194,7 +195,7 @@ with data_tab:
                           2026, n_groups, note="a group under the minimum is listed here and not drawn")
 
     st.subheader("Reasons to avoid AI at work")
-    st.dataframe(reasons, hide_index=True,
+    st.dataframe(reasons.assign(share=reasons["share"].where(n_avoid >= common.MIN_RESPONDENTS)), hide_index=True,
                  column_config={"answer": "Answer (AIAvoid)", "respondents": "Respondents",
                                 "share": st.column_config.NumberColumn("Share", format="percent")})
     ui.population_caption(who_avoid + " who answered the question on avoiding AI", 2026, n_avoid)
@@ -205,11 +206,15 @@ with data_tab:
                    "available when a frequency of use is chosen.")
     else:
         indicators, levels, n_2026, n_2025 = comparison
-        st.dataframe(indicators.drop(columns=["limit"]), hide_index=True)
+        st.dataframe(indicators.drop(columns=["limit"]).assign(
+            share_2026=indicators["share_2026"].where(indicators["enough_2026"]),
+            share_2025=indicators["share_2025"].where(indicators["enough_2025"])), hide_index=True)
         ui.population_caption(who + ", who answered each question", "2025 and 2026",
                               min(indicators["n_2026"].min(), indicators["n_2025"].min()),
                               note="n of each year in the columns n_2026 and n_2025")
-        st.dataframe(levels, hide_index=True)
+        st.dataframe(levels.assign(
+            share_2026=levels["share_2026"].where(n_2026 >= common.MIN_RESPONDENTS),
+            share_2025=levels["share_2025"].where(n_2025 >= common.MIN_RESPONDENTS)), hide_index=True)
         ui.population_caption(who + ", who answered the attitude question", "2025 and 2026",
                               min(n_2026, n_2025), note=f"n = {n_2026:,} in 2026 and {n_2025:,} in 2025")
 
