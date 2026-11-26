@@ -110,7 +110,7 @@ with explore:
         note += (f" · left out, fewer than {common.MIN_RESPONDENTS} respondents: "
                  + ", ".join(f"{g} (n = {n:,})" for g, n in zip(left_out["group"], left_out["respondents"])))
     ui.population_caption(f"{who}, who answered {INDICATOR_QUESTION[indicator]} and belong to a group of "
-                          f"\"{dimension.lower()}\"", 2026, int(drawn["respondents"].sum()), note=note)
+                          f"\"{dimension.lower()}\"", 2026, n_groups, note=note)
 
     st.subheader("Reasons to avoid AI at work")
     reasons, n_avoid = trust.avoid_reasons(selection)
