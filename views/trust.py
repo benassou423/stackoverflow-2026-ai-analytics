@@ -80,6 +80,8 @@ living = f" living in {countries}" if countries != common.ALL_COUNTRIES else ""
 filters_text = " (" + "; ".join(scope) + ")" if scope else ""
 who = "Respondents in work" + living + " who use an AI tool" + filters_text
 who_avoid = "Respondents in work" + living + filters_text      # asked to users and non-users of AI tools
+# AIFreq_1 was asked only to coding assistant users: by frequency, the population is narrower than `who`.
+who_frequency = "Respondents in work" + living + " who use a coding assistant and answered the frequency question" + filters_text
 ui.population_caption(f"{who}, who answered the trust question", 2026, n_trust,
                       note="source: Stack Overflow Developer Survey 2026")
 
@@ -109,7 +111,8 @@ with explore:
     if len(left_out):
         note += (f" · left out, fewer than {common.MIN_RESPONDENTS} respondents: "
                  + ", ".join(f"{g} (n = {n:,})" for g, n in zip(left_out["group"], left_out["respondents"])))
-    ui.population_caption(f"{who}, who answered {INDICATOR_QUESTION[indicator]} and belong to a group of "
+    who_groups = who_frequency if trust.DIMENSIONS[dimension] == "AIFreq_1" else who
+    ui.population_caption(f"{who_groups}, who answered {INDICATOR_QUESTION[indicator]} and belong to a group of "
                           f"\"{dimension.lower()}\"", 2026, n_groups, note=note)
 
     st.subheader("Reasons to avoid AI at work")
@@ -192,7 +195,7 @@ with data_tab:
                  column_config={"group": "Group", "respondents": "Respondents who answered",
                                 "share": st.column_config.NumberColumn("Share", format="percent"),
                                 "enough": f"At least {common.MIN_RESPONDENTS} respondents"})
-    ui.population_caption(f"{who}, who answered {INDICATOR_QUESTION[indicator]} and belong to a group",
+    ui.population_caption(f"{who_groups}, who answered {INDICATOR_QUESTION[indicator]} and belong to a group",
                           2026, n_groups, note="a group under the minimum is listed here and not drawn")
 
     st.subheader("Reasons to avoid AI at work")
