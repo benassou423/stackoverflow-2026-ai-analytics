@@ -92,6 +92,23 @@ The same rule applies wherever another page compares these two questions between
 
 - **Limit:** only vendors present in both years are compared. The 2025 list names a few model families
   per vendor, so a 2025 share can be slightly understated.
+- **Who was asked, and the population compared.** In 2025 the model question was shown to the respondents who
+  answered "Yes" to `AIModelsChoice` ("did you use or integrate specific LLMs to power your development tools
+  or applications in the last year"): of the 40,458 respondents in work, 13,752 of the 14,779 who said Yes
+  answered it, none of the 11,083 who said No did, and 420 who skipped that gate answered it too (14,172 in
+  all). In 2026 nothing gates the matrix `LLMHaveWorkedWith` / `LLMWantToWorkWith` / `LLMUsedInAgents` /
+  `LLMAdmired`: 10,008 respondents in work answered at least one of its columns, among them respondents
+  who use no AI tool, and 9,820 named at least one vendor they used. The two years are therefore compared
+  among the respondents who **named at least one model they used in the past year** (n = 14,172 in 2025,
+  n = 9,820 in 2026), the same population in both years. A respondent who named only families with no 2026
+  vendor (Perplexity, Amazon) stays in the 2025 denominator. The Tools axis applies the Countries and
+  organisation-size filters to both years; the 2025 table has no filter on experience or role.
+- **Limits that remain.** The 2025 question speaks of "development work", the 2026 one of "work"; the 2025
+  gate has no 2026 counterpart (a 2026 respondent counts when they named a vendor, a 2025 one when they said
+  Yes and named a family). The 2025 list names only Claude Sonnet for Anthropic and only the Phi-4 family for
+  Microsoft: the rise of Anthropic (44.7% to 78.3%) is partly the list, and the jump of Microsoft (5.1% to
+  27.9%) is an artefact of the mapping. The page shows both with this note and neither is a headline of the
+  comparison.
 
 ## Questions that are not compared
 
