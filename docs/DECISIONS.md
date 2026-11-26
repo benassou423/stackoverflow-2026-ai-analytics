@@ -67,6 +67,9 @@ belong to their page and come back to their default when the reader leaves it.
   colour. The n of each bar is written beside it.
 - **"Uses any AI tool":** anything but the only answer "I don’t use AI tools". The 50 respondents in work who
   ticked it together with a tool count as users: they named a tool.
+- **Same population in both years.** Attitude and complex tasks were asked to AI users only in 2026, so the
+  2025 side is limited to AI users too; a delta is shown only when both years have 100 respondents
+  ([`HARMONISATION.md`](HARMONISATION.md)).
 - **No target, no delta against an arbitrary value.** The only deltas are between 2026 and 2025, on
   harmonised questions ([`HARMONISATION.md`](HARMONISATION.md)).
 
