@@ -84,7 +84,7 @@ def _indicator(values: pd.Series, test=None):
 def compare_years(respondents_2026: pd.DataFrame, respondents_2025: pd.DataFrame) -> pd.DataFrame:
     """The harmonised indicators of the dashboard, one row per indicator, as defined in
     docs/HARMONISATION.md. Columns: indicator, share_2026, n_2026, enough_2026, share_2025, n_2025,
-    enough_2025, change (share_2026 - share_2025 as a fraction, None unless both years are enough),
+    enough_2025, change (share_2026 - share_2025 as a fraction, NaN unless both years are enough),
     limit (what a reader must keep in mind). enough is true when n reaches MIN_RESPONDENTS; a share
     with enough false must not be shown. Both tables must already have the same filters applied."""
     indicators = [
@@ -101,6 +101,6 @@ def compare_years(respondents_2026: pd.DataFrame, respondents_2025: pd.DataFrame
         rows.append({"indicator": name,
                      "share_2026": share_2026, "n_2026": n_2026, "enough_2026": enough_2026,
                      "share_2025": share_2025, "n_2025": n_2025, "enough_2025": enough_2025,
-                     "change": share_2026 - share_2025 if enough_2026 and enough_2025 else None,
+                     "change": share_2026 - share_2025 if enough_2026 and enough_2025 else float("nan"),
                      "limit": limits[name]})
     return pd.DataFrame(rows)

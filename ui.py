@@ -90,6 +90,14 @@ def percent(share, n, digits=1):
     return f"{100 * share:.{digits}f}%"
 
 
+def points_vs_2025(change):
+    """A change between 2026 and 2025 (a fraction) as text such as "+2.0 points vs 2025", or None
+    when there is no change to show (None or NaN: a year had too few respondents)."""
+    if change is None or math.isnan(change):
+        return None
+    return f"{100 * change:+.1f} points vs 2025"
+
+
 # ---------------------------------------------------------------- the one chart of the six pages
 def share_bars(labels, shares, title, highlight=(), ns=None):
     """Horizontal bars of shares, first label at the top, shown with st.pyplot.

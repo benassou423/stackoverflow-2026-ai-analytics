@@ -103,6 +103,15 @@ def check_year_comparison():
         assert abs(row["change"] - (row["share_2026"] - row["share_2025"])) < 1e-12
 
 
+def check_year_comparison_partial():
+    """When only some indicators have enough respondents, the others have a missing change (NaN)."""
+    selection = [common.filter_respondents(population(y), "France", experience=["5 to 9 years"]) for y in (2026, 2025)]
+    table = dashboard.compare_years(*selection)
+    assert table["enough_2026"].tolist() == [True, False, False] and table["enough_2025"].all()
+    assert table["change"].notna().tolist() == [True, False, False]
+    assert table["change"].dtype == float
+
+
 def check_harmonised_2025():
     """The 2025 table has the 2026 column names, the 2026 labels and the 2026 vendors."""
     table, vendors_2026 = population(2025), population(2026)

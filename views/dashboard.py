@@ -96,8 +96,7 @@ with compare:
         selection_2025 = common.filter_respondents(ui.get_respondents(2025), countries, org_sizes, experience)
         table = dashboard.compare_years(selection, selection_2025)
         for column, row in zip(st.columns(len(table)), table.itertuples()):
-            delta = None if row.change is None else f"{100 * row.change:+.1f} points vs 2025"
-            column.metric(row.indicator, ui.percent(row.share_2026, row.n_2026), delta=delta,
+            column.metric(row.indicator, ui.percent(row.share_2026, row.n_2026), delta=ui.points_vs_2025(row.change),
                           delta_color="off", help=row.limit)
             column.caption(f"2025: {ui.percent(row.share_2025, row.n_2025)} (n = {row.n_2025:,}) · "
                            f"2026: {ui.percent(row.share_2026, row.n_2026)} (n = {row.n_2026:,})")
