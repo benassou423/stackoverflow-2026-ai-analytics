@@ -17,8 +17,9 @@ against a refusal.
 This is the title on the default view. On another selection the page writes the same sentence with its own
 figures ("In this selection, AI is used first for code (X% for "<task>"); Y% rule it out for "<task>", against Z%
 who use it") when the claim holds, a descriptive title when it does not, and "too few respondents" under 100.
-The claim holds (`usecases.claim_holds`) when at least 100 respondents answered the task question, the three
-most used tasks are all code tasks (code in a familiar or unfamiliar area, debugging and refactoring, tests),
+The claim holds (`usecases.claim_holds`) when at least 100 respondents answered the task question and each of
+the 19 tasks was placed by at least 100 respondents (otherwise the tasks are not ranked at all: ranking the few
+tasks above the minimum would present them as the most used or ruled out of all), the three most used tasks are all code tasks (code in a familiar or unfamiliar area, debugging and refactoring, tests),
 and the two most ruled-out tasks are emails and messages and production operations, each with more respondents
 who do not plan to use AI for it than respondents who use it.
 
@@ -37,7 +38,13 @@ On 5 of the 19 tasks, more respondents rule AI out than use it: emails and messa
 tickets and plans (31.5% against 28.7%), development and test environments (29.4% against 28.1%) and
 multimedia content (23.7% against 17.1%). France says the same thing, with the same five tasks: its 359
 respondents support the ranking of tasks, but France combined with a role or an experience band mostly falls
-under 100 (for example France and engineering managers: 9).
+under 100 (for example France and engineering managers: 9; France and 20 years or more: 102 respondents, but
+only 3 tasks placed by 100, so the page ranks no task).
+
+A limit to say at the defence: "test" is the narrowest part of the claim. Tests (60.4%, n = 10,244) are third
+ahead of simple technical questions (59.6%, n = 10,160) by 0.75 points; among respondents with under 5 years or
+with 20 years or more the order flips, and the page then gives a descriptive title. The code tasks and the
+refusal of emails and production are not close calls.
 
 The usefulness question tells the same story by activity. Share who found AI useful or very useful, among
 those for whom the activity applies:
@@ -91,7 +98,7 @@ and are applied to every view.
 | Filter | Question it answers | Default |
 | --- | --- | --- |
 | Countries (shared) | "And in France?" | All countries |
-| Role (`Role`): the 18 roles held by at least 100 respondents who answered the task question | "And for our back-end developers, our managers?" | empty = all roles |
+| Role (`Role`): the 33 roles held by at least 100 respondents in work | "And for our back-end developers, our managers?" | empty = all roles |
 | Years of professional experience | "And our senior engineers?" | empty = all levels |
 | Number of tasks shown (4 to 19) | "Show me more of the list" | 10 |
 
@@ -124,20 +131,26 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
 - The "expect more" and "expect less" columns in the key figure: they are in the Data tab. The figure keeps the
   two answers that carry the question of the axis, use and refusal.
 - A share of all developers: the respondents are volunteers who answered an online survey.
-- Roles under 100 respondents who answered the task question (for example system administrators, 97): they
-  are not offered in the role filter.
+- Roles held by fewer than 100 respondents in work (for example database administrators, 84) are not offered.
+  An offered role can still have fewer than 100 who answered the task question (system administrators: 233 in
+  work, 97 answered): the page then warns and draws nothing.
 
 ## What was checked
 
-- `uv run python -m checks`: the core checks and 11 checks of this axis. The reference figures (counts of three
+- `uv run python -m checks`: the core checks and 12 checks of this axis. The reference figures (counts of three
   tasks in the five columns for all countries, France, back-end developers, 20 years or more, France and
   full-stack developers, back-end developers or engineering managers; usefulness counts of the seven activities
   for all countries and France; two distributions of usefulness and three of satisfaction; who was asked; the
   number of respondents with a task in two columns) were counted from the raw CSV in a separate script that
   does not call the app code. They also check that tables add up, that the role filter behaves like a filter
   (empty keeps all, subset, roles add up, exact match: "Developer" matches nobody), that a task is matched
-  exactly ("Generating code" matches nobody), the rule of the claim, the tasks shown, and that an empty
-  selection and a selection of 30 respondents do not fail.
+  exactly ("Generating code" matches nobody), the rule of the claim, that no task is ranked when only a few
+  tasks reach 100 respondents, the tasks shown, and that an empty selection and a selection of 30 respondents
+  do not fail.
+- An independent review recomputed every figure of the page from the raw CSV with its own code (default view,
+  France, each filter, several combinations) and compared it with the page: all figures matched. It found two
+  problems, both fixed: tasks were ranked among the few above the minimum on small selections, and the role
+  filter counted respondents who answered the task question instead of respondents in work.
 - `streamlit.testing.v1.AppTest` (throwaway script): the default view (title, metrics, captions equal to the
   reference), Countries = France, each role, two roles, an experience band, 4 and 19 tasks shown, another
   activity, France and full-stack developers (116 respondents), France and engineering managers (9: warning, no
