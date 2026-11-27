@@ -2,6 +2,7 @@ import math
 
 import matplotlib.pyplot as plt
 import streamlit as st
+from matplotlib.patches import Patch
 
 import ui
 from logic import common, usecases
@@ -29,9 +30,9 @@ def task_bars(shown, title):
     ax.set_xlim(0, 1)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("Share of the respondents who placed the task in the question")
-    ax.barh([], [], color=ui.GREY, label=usecases.MATRIX_LABEL["current"])
-    ax.barh([], [], color=ui.ACCENT, label=usecases.MATRIX_LABEL["no_plan"])
-    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    ax.legend(handles=[Patch(color=ui.GREY, label=usecases.MATRIX_LABEL["current"]),
+                       Patch(color=ui.ACCENT, label=usecases.MATRIX_LABEL["no_plan"])],
+              loc="lower right", frameon=False, fontsize=9)
     ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
     st.pyplot(fig)
