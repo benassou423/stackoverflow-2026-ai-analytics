@@ -87,6 +87,7 @@ with explore:
                              help="The groups the share is given for. A respondent with no answer on the dimension "
                                   "is in no group; \"Prefer not to say\" is not an age group.")
     groups, n_groups = adoption.adoption_by_group(selection, kind, adoption.DIMENSIONS[dimension])
+    gave = f"gave their {dimension.lower()}" if dimension != "Age" else "gave an age (\"Prefer not to say\" is not counted)"
     drawn = groups[groups["drawn"]]
     too_few = groups[~groups["enough"]]
     no_room = groups[groups["enough"] & ~groups["drawn"]]
@@ -98,12 +99,16 @@ with explore:
                       f"Use of \"{kind}\",\nby {dimension.lower()}", ns=drawn["respondents"].tolist())
     note = f"share using \"{kind}\" in each group"
     if len(too_few):
-        note += (f" · left out, fewer than {common.MIN_RESPONDENTS} respondents: "
-                 + ", ".join(f"{g} (n = {n:,})" for g, n in zip(too_few["group"], too_few["respondents"])))
+        if len(too_few) <= 5:
+            note += (f" · left out, fewer than {common.MIN_RESPONDENTS} respondents: "
+                     + ", ".join(f"{g} (n = {n:,})" for g, n in zip(too_few["group"], too_few["respondents"])))
+        else:
+            note += (f" · {len(too_few)} groups left out, fewer than {common.MIN_RESPONDENTS} respondents each: "
+                     "their n is in the Data tab")
     if len(no_room):
         note += (f" · {len(no_room)} more {dimension.lower()} groups with enough respondents are not drawn, "
                  "to keep the figure readable: they are in the Data tab")
-    ui.population_caption(f"{who_ai} and gave their {dimension.lower()}", 2026, n_groups, note=note)
+    ui.population_caption(f"{who_ai} and {gave}", 2026, n_groups, note=note)
 
     st.subheader("How often it is used")
     who_kind = who + f", who use \"{kind}\""
@@ -137,7 +142,7 @@ with compare:
                                 "filters are applied to both years.")
     st.info("**One indicator can be compared: using at least one AI tool.** The 2026 survey asks which kinds of "
             "tools are used and how often each, the 2025 survey one global question, so the kinds and the "
-            "frequencies cannot be compared (docs/HARMONISATION.md).")
+            "frequencies cannot be compared .")
     if not compare_on:
         st.caption("Turn it on to see the share using at least one AI tool in 2025 and 2026, by years of "
                    "experience and by organisation size.")
@@ -177,16 +182,17 @@ with data_tab:
                  hide_index=True,
                  column_config={"kind": "Kind of AI tool (AISelect)", "respondents": "Respondents who use it",
                                 "share": st.column_config.NumberColumn("Share", format="percent")})
+    several = (f"two or more kinds: {ui.percent(figures['share_several'], n_ai)}" if n_ai >= common.MIN_RESPONDENTS
+               else f"the share using two or more kinds is not shown: fewer than {common.MIN_RESPONDENTS} respondents")
     ui.population_caption(who_ai, 2026, n_ai,
-                          note="a respondent can use several kinds, so the shares add up to more than 100%; "
-                               f"two or more kinds: {ui.percent(figures['share_several'], n_ai)}")
+                          note=f"a respondent can use several kinds, so the shares add up to more than 100% · {several}")
 
     st.subheader(f"Use of \"{kind}\", by {dimension.lower()}")
     st.dataframe(groups.assign(share=groups["share"].where(groups["enough"])).drop(columns=["drawn"]), hide_index=True,
                  column_config={"group": "Group", "respondents": "Respondents who answered",
                                 "share": st.column_config.NumberColumn("Share", format="percent"),
                                 "enough": f"At least {common.MIN_RESPONDENTS} respondents"})
-    ui.population_caption(f"{who_ai} and gave their {dimension.lower()}", 2026, n_groups,
+    ui.population_caption(f"{who_ai} and {gave}", 2026, n_groups,
                           note="every group is listed here, the ones under the minimum without a share")
 
     st.subheader(f"How often \"{kind}\" is used")
@@ -210,10 +216,16 @@ with data_tab:
     for dimension_name, table, n_2026, n_2025 in comparisons:
         st.write(f"Use at least one AI tool, by {dimension_name.lower()}")
         st.dataframe(table.assign(share_2026=table["share_2026"].where(table["enough_2026"]),
-                                  share_2025=table["share_2025"].where(table["enough_2025"])), hide_index=True)
-        ui.population_caption(f"{who}, who answered the AI tools question and gave their {dimension_name.lower()}",
-                              "2025 and 2026", min(n_2026, n_2025),
-                              note=f"n = {n_2026:,} in 2026 and {n_2025:,} in 2025; a share under the minimum is blank")
+                                  share_2025=table["share_2025"].where(table["enough_2025"])), hide_index=True,
+                     column_config={"group": "Group", "respondents_2026": "Respondents 2026",
+                                    "share_2026": st.column_config.NumberColumn("Share 2026", format="percent"),
+                                    "enough_2026": "2026: at least 100", "respondents_2025": "Respondents 2025",
+                                    "share_2025": st.column_config.NumberColumn("Share 2025", format="percent"),
+                                    "enough_2025": "2025: at least 100",
+                                    "change": st.column_config.NumberColumn("Change", format="percent")})
+        for year, n in ((2026, n_2026), (2025, n_2025)):
+            ui.population_caption(f"{who}, who answered the AI tools question and gave their {dimension_name.lower()}",
+                                  year, n, note="a share under the minimum is blank")
 
 # ---------------------------------------------------------------- tab 1: the finding
 with finding:
@@ -249,8 +261,7 @@ with finding:
                     f"who answered the AI tools question, {ui.percent(fr[adoption.KINDS[1]], france['n'])} use a "
                     f"general-purpose chat tool, {ui.percent(fr[adoption.KINDS[2]], france['n'])} AI agents or "
                     f"automated workflows and {ui.percent(fr[adoption.KINDS[3]], france['n'])} internal company tools; "
-                    f"{ui.percent(france['share_several'], france['n'])} use two or more kinds of tool. This sample "
-                    "supports the figure as a whole, but too few respondents for most groups.")
+                    f"{ui.percent(france['share_several'], france['n'])} use two or more kinds of tool.")
         else:
             st.info(f"Only {france['n']:,} respondents living in France answered the AI tools question with these "
                     "filters: no figure is given for France.")
