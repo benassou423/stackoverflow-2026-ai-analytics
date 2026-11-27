@@ -90,6 +90,7 @@ with explore:
                           help="The groups of the comparison. A group with fewer than 100 respondents is left out "
                                "and counted.")
     by = "policy" if compare_by.startswith("AI policy") else "org_size"
+    by_text = "AI policy of the organisation" if by == "policy" else "organisation size"
     if by == "policy" and policies:
         st.info("Not drawn: with a filter on the AI policy, comparing across AI policies would only restate the "
                 "filter. Choose organisation size instead.")
@@ -102,7 +103,7 @@ with explore:
             st.info("Too few respondents in each group with these filters: no group is drawn.")
         else:
             ui.share_bars(counted["group"].tolist(), counted["share"].tolist(),
-                          f"Share of AI users who tick \"{check}\", by {compare_by.lower()}",
+                          f"Share of AI users who tick \"{check}\", by {by_text}",
                           ns=counted["respondents"].tolist())
         ui.population_caption(
             f"AI users who answered the checks question and gave the {grouping}", 2026,
@@ -158,7 +159,7 @@ with data_tab:
         st.dataframe(policy_table, hide_index=True, column_config={
             "policy": "AI policy", "respondents": "Respondents", "share": share_format, "enough": "100 or more"})
     st.markdown(f"**Check by group** · {check} · AI users who answered the checks question · "
-                f"{compare_by.lower()}")
+                f"{by_text}")
     if by == "policy" and policies:
         st.caption("Not drawn: with a filter on the AI policy, this table would only restate the filter.")
     else:
@@ -185,6 +186,9 @@ with finding:
               help=f"Share of the {n_checks:,} AI users who answered the checks question and tick \"Run it locally\".")
     c3.metric("Use the answer as-is", ui.percent(g.share_of(checks_table, "Use as-is"), n_checks),
               help=f"Share of the {n_checks:,} AI users who answered the checks question and tick \"Use as-is\".")
+
+    ui.population_caption("AI users who answered the checks question", 2026, n_checks,
+                          note="several answers: the two shares above are of this population")
 
     if not mistakes_table.empty:
         top = mistakes_table.iloc[0]["option"]
