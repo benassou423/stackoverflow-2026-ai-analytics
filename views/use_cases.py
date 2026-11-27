@@ -1,0 +1,220 @@
+import math
+
+import matplotlib.pyplot as plt
+import streamlit as st
+
+import ui
+from logic import common, usecases
+
+CLAIM = ("AI is used first to write, debug and test code; communication and production operations are where "
+         "respondents rule it out")
+
+
+def task_bars(shown, title):
+    """The key figure: for each task, the share who currently use AI for it (grey) next to the share who do
+    not plan to (accent colour), drawn in the style of ui.share_bars. A task with fewer than MIN_RESPONDENTS
+    respondents is hatched and says so."""
+    fig, ax = plt.subplots(figsize=(9, 0.75 * len(shown) + 1.6), layout="constrained")
+    for i, row in enumerate(shown.itertuples()):
+        if not row.enough or math.isnan(row.current):
+            ax.barh(i, 1, color="none", edgecolor=ui.LIGHT, hatch="///")
+            ax.text(0.5, i, f"too few respondents (n = {row.respondents:,})", ha="center", va="center",
+                    fontsize=9, color="grey")
+            continue
+        for offset, share, colour in ((-0.2, row.current, ui.GREY), (0.2, row.no_plan, ui.ACCENT)):
+            ax.barh(i + offset, share, height=0.38, color=colour)
+            ax.text(share + 0.01, i + offset, f"{share:.0%}", va="center", fontsize=9)
+    ax.set_yticks(range(len(shown)), shown["label"].tolist())
+    ax.set_ylim(len(shown) - 0.5, -0.5)
+    ax.set_xlim(0, 1)
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
+    ax.set_xlabel("Share of the respondents who placed the task in the question")
+    ax.barh([], [], color=ui.GREY, label=usecases.MATRIX_LABEL["current"])
+    ax.barh([], [], color=ui.ACCENT, label=usecases.MATRIX_LABEL["no_plan"])
+    ax.legend(loc="lower right", frameon=False, fontsize=9)
+    ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
+    ax.spines[["top", "right"]].set_visible(False)
+    st.pyplot(fig)
+    plt.close(fig)
+
+
+respondents = ui.get_respondents(2026)
+
+# ---------------------------------------------------------------- filters (sidebar)
+countries, version = ui.shared_filters()
+with st.sidebar:
+    roles = st.multiselect(
+        "Role", options=usecases.role_choices(respondents), default=[], key=f"roles_{version}",
+        placeholder="Empty selection = all roles",
+        help="The respondent's main role at work (Role). Only the roles held by at least "
+             f"{common.MIN_RESPONDENTS} respondents who answered the task question are offered.")
+    experience = st.multiselect(
+        "Years of professional experience", options=common.EXPERIENCE_BANDS, default=[],
+        key=f"experience_{version}", placeholder="Empty selection = all levels",
+        help="Years of work experience (WorkExp), in four bands: " + " · ".join(common.EXPERIENCE_BANDS)
+             + ". Respondents who did not give it are in no band.")
+    task_count = st.slider(
+        "Number of tasks shown", min_value=4, max_value=len(usecases.TASKS), value=10, step=1,
+        key=f"tasks_{version}",
+        help="How many of the 19 tasks the key figure draws, taken in turn from the most used and the most "
+             "ruled out, so that both ends of the ranking are visible. 19 shows every task.")
+    ui.reset_button()
+
+    st.subheader("About this axis")
+    st.write("For which tasks does AI help, and where do respondents refuse it? The task, usefulness and "
+             "satisfaction questions were asked only to respondents who use an AI tool.")
+    st.caption("No comparison with 2025: the 2025 survey asked about 13 other tasks over a horizon of three to "
+               "five years (docs/HARMONISATION.md). Source: Stack Overflow Developer Survey 2026. The "
+               "respondents are volunteers who answered an online survey: the shares describe them, not "
+               "everyone who works in software.")
+
+selection = common.filter_respondents(respondents, countries, roles=roles, experience=experience)
+tasks, n_tasks = usecases.task_table(selection)
+figures = usecases.summary(selection)
+is_default = countries == common.ALL_COUNTRIES and not roles and not experience
+
+# ---------------------------------------------------------------- header
+# The title only claims what the current selection supports.
+if n_tasks < common.MIN_RESPONDENTS:
+    title = "Use of AI by task: too few respondents in this selection"
+elif is_default:
+    title = CLAIM
+elif usecases.claim_holds(figures):
+    title = (f"In this selection, AI is used first for code ({ui.percent(figures['share_top_used'], figures['n_top_used'], 0)} "
+             f"for \"{usecases.TASKS[figures['top_used']]}\"); {ui.percent(figures['share_ruled_out'], figures['n_ruled_out'], 0)} "
+             f"rule it out for \"{usecases.TASKS[figures['top_ruled_out']]}\", against "
+             f"{ui.percent(figures['current_of_ruled_out'], figures['n_ruled_out'], 0)} who use it")
+else:
+    title = "Use of AI by task in this selection: where it is used and where it is ruled out"
+st.title(title)
+
+scope = []
+if roles:
+    scope.append("role " + ", ".join(roles))
+if experience:
+    scope.append("experience " + ", ".join(e.lower() for e in experience))
+living = f" living in {countries}" if countries != common.ALL_COUNTRIES else ""
+filters_text = " (" + "; ".join(scope) + ")" if scope else ""
+who = "Respondents in work" + living + " who use an AI tool" + filters_text
+who_tasks = f"{who}, who answered the task question"
+ui.population_caption(who_tasks, 2026, n_tasks, note="source: Stack Overflow Developer Survey 2026")
+
+finding, explore, data_tab = st.tabs(["The finding", "Explore", "Data"])
+
+# The tabs are filled in this order because the finding tab can end the run (see ui.require_minimum):
+# the others must already be drawn.
+# ---------------------------------------------------------------- tab 2: explore
+with explore:
+    activity = st.selectbox("Activity", usecases.ACTIVITIES, index=0, key=f"activity_{version}",
+                            help="The seven activities of the usefulness and satisfaction questions: "
+                                 + " · ".join(usecases.ACTIVITIES) + ".")
+    usefulness, n_usefulness = usecases.activity_answers(selection, activity, "usefulness")
+    satisfaction, n_satisfaction = usecases.activity_answers(selection, activity, "satisfaction")
+    by_activity, n_any = usecases.usefulness_by_activity(selection)
+
+    left, right = st.columns(2)
+    for column, table, n, question, name in (
+            (left, usefulness, n_usefulness, "usefulness", f"How useful AI proved for {activity.lower()}"),
+            (right, satisfaction, n_satisfaction, "satisfaction", f"How AI changed satisfaction with {activity.lower()}")):
+        with column:
+            if n < common.MIN_RESPONDENTS:
+                st.info(f"Only {n:,} respondents answered the {question} question for {activity.lower()} with these "
+                        f"filters: fewer than {common.MIN_RESPONDENTS}, nothing is drawn.")
+            else:
+                ui.share_bars(table["answer"].tolist(), table["share"].tolist(), name, ns=[n] * len(table))
+            ui.population_caption(f"{who}, who answered the {question} question for {activity.lower()}", 2026, n,
+                                  note="\"Not applicable\" is one of the answers, shown as the last bar"
+                                  if question == "usefulness" else "one answer each")
+
+    ui.share_bars(by_activity["activity"].tolist(), by_activity["share"].tolist(),
+                  "Share who found AI useful or very useful, by activity", highlight=[activity],
+                  ns=by_activity["respondents"].tolist())
+    left_out = by_activity[~by_activity["enough"]]
+    note = ("each bar is among the respondents for whom the activity applies: \"Not applicable\" is left out of its "
+            "denominator, its n is written beside it")
+    if len(left_out):
+        note += f" · hatched, fewer than {common.MIN_RESPONDENTS} respondents: " + ", ".join(left_out["activity"])
+    ui.population_caption(f"{who}, who answered the usefulness question for at least one activity", 2026, n_any,
+                          note=note)
+
+# ---------------------------------------------------------------- tab 3: data
+with data_tab:
+    # A share under the minimum is blanked here as in the figures; the counts stay.
+    st.subheader("Use of AI by task")
+    shares = {key: tasks[key].where(tasks["enough"]) for key in usecases.MATRIX}
+    st.dataframe(tasks[["label", "task", "respondents", "current_n", "no_plan_n"]].assign(**shares), hide_index=True,
+                 column_config={"label": "Task", "task": "Survey wording", "respondents": "Respondents who placed the task",
+                                "current_n": "Currently use (count)", "no_plan_n": "Do not plan to (count)",
+                                **{key: st.column_config.NumberColumn(label, format="percent")
+                                   for key, label in usecases.MATRIX_LABEL.items()}})
+    ui.population_caption(who_tasks, 2026, n_tasks,
+                          note="the shares of a task are among the respondents who placed it in at least one column; a "
+                               "task can be in several columns, so its five shares can add up to more than 100%")
+
+    for table, n, question, column_name in ((usefulness, n_usefulness, "usefulness", "Answer (AIImpact)"),
+                                            (satisfaction, n_satisfaction, "satisfaction", "Answer (AISat)")):
+        st.subheader(f"{question.capitalize()}: {activity}")
+        st.dataframe(table.assign(share=table["share"] if n >= common.MIN_RESPONDENTS else float("nan")),
+                     hide_index=True,
+                     column_config={"answer": column_name, "respondents": "Respondents",
+                                    "share": st.column_config.NumberColumn("Share", format="percent")})
+        ui.population_caption(f"{who}, who answered the {question} question for {activity.lower()}", 2026, n)
+
+    st.subheader("Useful or very useful, by activity")
+    st.dataframe(by_activity.assign(share=by_activity["share"].where(by_activity["enough"])), hide_index=True,
+                 column_config={"activity": "Activity", "answered": "Answered", "not_applicable": "Not applicable",
+                                "respondents": "Respondents for whom it applies", "useful": "Useful or very useful",
+                                "share": st.column_config.NumberColumn("Share", format="percent"),
+                                "enough": f"At least {common.MIN_RESPONDENTS} respondents"})
+    ui.population_caption(f"{who}, who answered the usefulness question for at least one activity", 2026, n_any,
+                          note="the share is among the respondents for whom the activity applies")
+    st.caption("No comparison with 2025: the 2025 survey asked about 13 other tasks over a horizon of three to five "
+               "years, and had no usefulness or satisfaction question by activity (docs/HARMONISATION.md).")
+
+# ---------------------------------------------------------------- tab 1: the finding
+with finding:
+    ui.require_minimum(n_tasks, "the task question")
+
+    c1, c2, c3 = st.columns(3)
+    top_used = usecases.TASKS[figures["top_used"]] if figures["top_used"] else "n/a"
+    top_ruled_out = usecases.TASKS[figures["top_ruled_out"]] if figures["top_ruled_out"] else "n/a"
+    c1.metric(f"Use AI for: {top_used}", ui.percent(figures["share_top_used"], figures["n_top_used"]),
+              help=f"The task most often in \"currently use AI for this\": share of the {figures['n_top_used']:,} "
+                   "respondents who placed this task in the question.")
+    c2.metric(f"Rule it out for: {top_ruled_out}", ui.percent(figures["share_ruled_out"], figures["n_ruled_out"]),
+              help=f"The task most often in \"do not use AI for this and do not plan to\": share of the "
+                   f"{figures['n_ruled_out']:,} respondents who placed this task in the question. "
+                   f"{ui.percent(figures['current_of_ruled_out'], figures['n_ruled_out'])} of them use AI for it.")
+    c3.metric("Tasks ruled out more than used",
+              "n/a" if figures["ruled_out_more"] is None else f"{figures['ruled_out_more']} of {figures['tasks_enough']}",
+              help="Tasks where more respondents do not plan to use AI than currently use it, among the tasks placed by "
+                   f"at least {common.MIN_RESPONDENTS} respondents.")
+    ui.population_caption(who_tasks, 2026, n_tasks,
+                          note="each share is among the respondents who placed that task in the question")
+
+    shown = usecases.tasks_shown(tasks, task_count)
+    named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
+    figure_title = ("Respondents use AI most for code and rule it out most\nfor emails and production operations"
+                    if usecases.claim_holds(figures) and named_drawn else "Current use of AI and refusal, by task")
+    task_bars(shown, figure_title)
+    placed = tasks.loc[tasks["task"].isin(shown["task"]), "respondents"]
+    note = (f"{len(shown)} of the 19 tasks, taken in turn from the most used and the most ruled out, sorted by current "
+            f"use · each task among the respondents who placed it in the question (n from {placed.min():,} to "
+            f"{placed.max():,}) · a task can be in several columns of the question")
+    if (~shown["enough"]).any():
+        note += f" · hatched tasks have fewer than {common.MIN_RESPONDENTS} respondents and are not drawn"
+    ui.population_caption(who_tasks, 2026, n_tasks, note=note)
+
+    if countries == common.ALL_COUNTRIES:
+        france = usecases.summary(common.filter_respondents(respondents, "France", roles=roles, experience=experience))
+        if france["n"] >= common.MIN_RESPONDENTS and france["top_used"]:
+            st.info(f"**And in France?** Among the {france['n']:,} respondents in work living in France{filters_text} "
+                    f"who use an AI tool and answered the task question, the most used task is "
+                    f"\"{usecases.TASKS[france['top_used']]}\" ({ui.percent(france['share_top_used'], france['n_top_used'])}, "
+                    f"n = {france['n_top_used']:,}) and the most ruled out is \"{usecases.TASKS[france['top_ruled_out']]}\" "
+                    f"({ui.percent(france['share_ruled_out'], france['n_ruled_out'])} do not plan to use AI for it, "
+                    f"{ui.percent(france['current_of_ruled_out'], france['n_ruled_out'])} use it, n = {france['n_ruled_out']:,}). "
+                    "This sample supports the ranking of tasks, but too few respondents for most roles.")
+        else:
+            st.info(f"Too few respondents living in France answered the task question with these filters "
+                    f"({france['n']:,}, at least {common.MIN_RESPONDENTS} needed for a task): no figure is given for France.")
