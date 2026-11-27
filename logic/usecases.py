@@ -81,10 +81,11 @@ def answered_matrix(respondents: pd.DataFrame) -> pd.DataFrame:
 
 
 def role_choices(respondents: pd.DataFrame) -> list:
-    """The roles (Role) held by at least MIN_RESPONDENTS respondents who answered the task matrix, in
-    alphabetical order: the options of the role filter. Computed on the table received (the whole population
-    for the filter), so that the options do not change with the other filters."""
-    counts = answered_matrix(respondents)["Role"].value_counts()
+    """The roles (Role) held by at least MIN_RESPONDENTS respondents of the table received, in alphabetical
+    order: the options of the role filter. The page gives it the whole population (respondents in work), so
+    that the options do not change with the other filters; a role can still have fewer than MIN_RESPONDENTS
+    who answered the task question, and the page then says so instead of drawing."""
+    counts = respondents["Role"].value_counts()
     return sorted(counts[counts >= common.MIN_RESPONDENTS].index)
 
 

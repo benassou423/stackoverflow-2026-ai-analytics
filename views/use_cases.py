@@ -48,7 +48,7 @@ with st.sidebar:
         "Role", options=usecases.role_choices(respondents), default=[], key=f"roles_{version}",
         placeholder="Empty selection = all roles",
         help="The respondent's main role at work (Role). Only the roles held by at least "
-             f"{common.MIN_RESPONDENTS} respondents who answered the task question are offered.")
+             f"{common.MIN_RESPONDENTS} respondents in work are offered; fewer of them answered the task question.")
     experience = st.multiselect(
         "Years of professional experience", options=common.EXPERIENCE_BANDS, default=[],
         key=f"experience_{version}", placeholder="Empty selection = all levels",

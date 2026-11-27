@@ -183,12 +183,14 @@ def check_usefulness_and_satisfaction():
 
 
 def check_filters_are_filters():
-    """The role options are the 18 roles with at least 100 respondents who answered the matrix; a role is
-    matched exactly, roles add up, an empty choice keeps everyone, and the table received is untouched."""
+    """The role options are the 33 roles with at least 100 respondents in work; a role is matched exactly,
+    roles add up, an empty choice keeps everyone, and the table received is untouched."""
     table = population()
     roles = usecases.role_choices(table)
-    assert len(roles) == 18 and roles == sorted(roles) and "Developer, back-end" in roles
-    assert "System administrator" not in roles                      # 97 respondents answered the matrix
+    assert len(roles) == 33 and roles == sorted(roles) and "Developer, back-end" in roles
+    assert "Support engineer or analyst" in roles                    # 104 respondents in work
+    assert "Database administrator or engineer" not in roles         # 84 respondents in work
+    assert "System administrator" in roles                           # 233 in work, 97 answered the matrix
     before = table["Role"].copy()
     assert len(common.filter_respondents(table, roles=[])) == len(table)
     back_end = common.filter_respondents(table, roles=["Developer, back-end"])
