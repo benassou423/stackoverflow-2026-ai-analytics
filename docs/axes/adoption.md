@@ -106,8 +106,8 @@ highlight look at).
 
 - The kinds of tools and their frequencies in 2025: the 2025 survey asks one global question
   (`docs/HARMONISATION.md`), so only `uses_ai` is compared.
-- Any share on fewer than 100 respondents: groups are left out (Explore) or hatched (comparison), the metrics show
-  "n/a", the page stops.
+- Any share on fewer than 100 respondents: groups are left out (Explore) or hatched (comparison), the page shows a warning and stops
+  (the metrics and the finding figure are not drawn).
 - Age under 18 (47 respondents) and "Prefer not to say" (73): the first is under the minimum, the second is not an age.
 - The 15 other roles with enough respondents, beyond the twelve most frequent, in the Explore figure: they stay in the Data tab.
 - France by role, age or organisation size: most groups fall under 100 respondents.
