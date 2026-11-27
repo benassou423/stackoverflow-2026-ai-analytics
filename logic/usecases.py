@@ -135,30 +135,30 @@ def tasks_shown(table: pd.DataFrame, count: int) -> pd.DataFrame:
 
 def summary(respondents: pd.DataFrame) -> dict:
     """The figures of the finding, None when they cannot be computed:
-    n (answered the matrix); most_used, the CLAIM_TOP_USED tasks most currently used, and most_ruled_out, the
-    two tasks most ruled out (tasks with enough respondents only); top_used with share_top_used and
-    n_top_used; top_ruled_out with share_ruled_out, current_of_ruled_out (its share of current use) and
-    n_ruled_out; ruled_out_more (tasks where "do not plan to" is above current use) out of tasks_enough;
-    claim_tasks_ruled_out_more, true when both tasks of CLAIM_RULED_OUT have enough respondents and more of
-    them rule AI out than use it."""
+    n (answered the matrix); tasks_enough, the number of tasks placed by at least MIN_RESPONDENTS respondents;
+    most_used, the CLAIM_TOP_USED tasks most currently used, and most_ruled_out, the two tasks most ruled out;
+    top_used with share_top_used and n_top_used; top_ruled_out with share_ruled_out, current_of_ruled_out (its
+    share of current use) and n_ruled_out; ruled_out_more, the tasks where "do not plan to" is above current
+    use; claim_tasks_ruled_out_more, true when more respondents rule AI out than use it for both tasks of
+    CLAIM_RULED_OUT. A ranking is only given when all 19 tasks have enough respondents: ranking a few tasks
+    would present them as the most used or ruled out of all, so the rankings are empty and the figures None."""
     table, n = task_table(respondents)
     used, ruled_out = _ranked(table, "current"), _ranked(table, "no_plan")
     rows = table.set_index("task")
-    result = {"n": n, "most_used": used[:CLAIM_TOP_USED], "most_ruled_out": ruled_out[:2],
+    result = {"n": n, "most_used": [], "most_ruled_out": [], "tasks_enough": len(used),
               "top_used": None, "share_top_used": None, "n_top_used": 0,
               "top_ruled_out": None, "share_ruled_out": None, "current_of_ruled_out": None, "n_ruled_out": 0,
-              "ruled_out_more": None, "tasks_enough": len(used), "claim_tasks_ruled_out_more": False}
-    if used:
+              "ruled_out_more": None, "claim_tasks_ruled_out_more": False}
+    if len(used) == len(TASKS):
+        result.update(most_used=used[:CLAIM_TOP_USED], most_ruled_out=ruled_out[:2])
         top = rows.loc[used[0]]
         result.update(top_used=used[0], share_top_used=float(top["current"]), n_top_used=int(top["respondents"]))
         refused = rows.loc[ruled_out[0]]
         result.update(top_ruled_out=ruled_out[0], share_ruled_out=float(refused["no_plan"]),
                       current_of_ruled_out=float(refused["current"]), n_ruled_out=int(refused["respondents"]))
-        enough = table[table["enough"]]
-        result["ruled_out_more"] = int((enough["no_plan"] > enough["current"]).sum())
+        result["ruled_out_more"] = int((table["no_plan"] > table["current"]).sum())
         claim_rows = rows.loc[CLAIM_RULED_OUT]
-        result["claim_tasks_ruled_out_more"] = bool((claim_rows["enough"]
-                                                     & (claim_rows["no_plan"] > claim_rows["current"])).all())
+        result["claim_tasks_ruled_out_more"] = bool((claim_rows["no_plan"] > claim_rows["current"]).all())
     return result
 
 

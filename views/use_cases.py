@@ -187,11 +187,14 @@ with finding:
                    f"{figures['n_ruled_out']:,} respondents who placed this task in the question. "
                    f"{ui.percent(figures['current_of_ruled_out'], figures['n_ruled_out'])} of them use AI for it.")
     c3.metric("Tasks ruled out more than used",
-              "n/a" if figures["ruled_out_more"] is None else f"{figures['ruled_out_more']} of {figures['tasks_enough']}",
-              help="Tasks where more respondents do not plan to use AI than currently use it, among the tasks placed by "
-                   f"at least {common.MIN_RESPONDENTS} respondents.")
+              "n/a" if figures["ruled_out_more"] is None else f"{figures['ruled_out_more']} of {len(usecases.TASKS)}",
+              help="Tasks where more respondents do not plan to use AI than currently use it.")
     ui.population_caption(who_tasks, 2026, n_tasks,
                           note="each share is among the respondents who placed that task in the question")
+    if figures["top_used"] is None:
+        st.info(f"Only {figures['tasks_enough']} of the {len(usecases.TASKS)} tasks were placed by at least "
+                f"{common.MIN_RESPONDENTS} respondents in this selection: the tasks are not ranked, and the metrics "
+                "show n/a. The tasks under the minimum are hatched in the figure.")
 
     shown = usecases.tasks_shown(tasks, task_count)
     named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
@@ -218,4 +221,5 @@ with finding:
                     "This sample supports the ranking of tasks, but too few respondents for most roles.")
         else:
             st.info(f"Too few respondents living in France answered the task question with these filters "
-                    f"({france['n']:,}, at least {common.MIN_RESPONDENTS} needed for a task): no figure is given for France.")
+                    f"({france['n']:,}; only {france['tasks_enough']} of the {len(usecases.TASKS)} tasks were placed by at "
+                    f"least {common.MIN_RESPONDENTS}): the tasks are not ranked for France.")

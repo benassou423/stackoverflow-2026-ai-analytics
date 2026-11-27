@@ -127,6 +127,17 @@ def check_summary_and_claim():
         assert usecases.claim_holds(figures), name
 
 
+def check_no_ranking_on_a_few_tasks():
+    """France and 20 years or more: 102 respondents answered the matrix but only 3 tasks were placed by at least
+    100, so no task is named as the most used or ruled out (emails, 98, would be the most ruled out)."""
+    figures = usecases.summary(common.filter_respondents(population(), "France", experience=["20 years or more"]))
+    assert figures["n"] == 102 and figures["tasks_enough"] == 3
+    assert figures["top_used"] is None and figures["top_ruled_out"] is None and figures["ruled_out_more"] is None
+    assert figures["most_used"] == [] and not usecases.claim_holds(figures)
+    table, _ = usecases.task_table(common.filter_respondents(population(), "France", experience=["20 years or more"]))
+    assert counts_of(table, EMAILS)[0] == 98 and counts_of(table, EMAILS)[1][3] == 48
+
+
 def check_claim_rule():
     """The claim fails when a top task is not about code, when the most ruled-out tasks are others, when
     they are used more than ruled out, or when n is small."""
