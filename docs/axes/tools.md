@@ -42,8 +42,8 @@ against 25.7%). This is why the title says "most want to use next" and not "most
 
 **Model vendors** (n = 10,008): Anthropic 76.8% used and 50.3% wanted, OpenAI 74.0% and 32.0%, Google AI 52.7% and
 25.1%, Microsoft 27.3% and 9.8%. In France (n = 355): Anthropic 77.2% and 52.1%, OpenAI 69.9% and 25.9%, Google AI
-38.3% and 21.1%, Mistral AI 30.1% used and 29.9% wanted (the only vendor whose wanted share is as high as its used
-share). The vendor with the highest share of users who want to keep it, among those with 100 users, is Zhipu AI
+38.3% and 21.1%, Mistral AI 30.1% used and 29.9% wanted (among the four vendors with 100 users in France, the
+only one whose wanted share is as high as its used share). The vendor with the highest share of users who want to keep it, among those with 100 users, is Zhipu AI
 (68.9% of 183), then Anthropic (60.9% of 7,689): a small vendor can lead by share, which is why the Explore title
 says "share".
 
@@ -58,7 +58,7 @@ Phi-4 family).
 
 Neither question is gated on the use of AI tools. They are matrices of several columns; a respondent answered the
 question when at least one of its columns is filled (a column left empty by such a respondent means "none ticked":
-99% of the respondents who ticked a tool used and nothing wanted went on to answer later questions).
+98% to 99% of the respondents who ticked a tool used and nothing wanted went on to answer later questions).
 
 | Question | Columns | Answered (at least one column) | Among them |
 | --- | --- | --- | --- |
