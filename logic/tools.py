@@ -4,7 +4,7 @@ Both questions are matrices with several columns (used in the past year, wanted 
 wanted). They were not gated on the use of AI tools: respondents who say they use no AI tool also answered
 some of them. The respondents who answered a question are therefore those with at least one of its columns
 filled, and every share of the finding is among them. A column left empty by such a respondent means "none
-ticked": 99% of those who ticked a tool used and nothing wanted went on to answer later questions.
+ticked": 98% to 99% of those who ticked a tool used and nothing wanted went on to answer later questions.
 Every function returns its table with the number of respondents who answered, and never fails on an empty
 or tiny selection: a share that cannot be computed is NaN or None, never 0.
 Check it without the app:
