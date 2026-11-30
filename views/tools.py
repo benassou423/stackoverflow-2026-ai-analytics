@@ -231,7 +231,8 @@ with finding:
                                "as not using, or not wanting, the tool")
 
     drawn = tools.most_used(table, shown)
-    if tools.claim_holds(summary):
+    # the title may only name tools that are drawn
+    if tools.claim_holds(summary) and {summary["most_wanted"][0], summary["second_wanted"][0]} <= set(drawn["tool"]):
         figure_title = (f"{summary['most_wanted'][0]} is wanted next by {ui.percent(summary['most_wanted'][1], n, 0)} "
                         f"of respondents, {summary['second_wanted'][0]} by {ui.percent(summary['second_wanted'][1], n, 0)}")
     else:

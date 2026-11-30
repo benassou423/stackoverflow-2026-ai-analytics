@@ -23,6 +23,20 @@ POLICY_LABELS = {
     "Not sure": "Not sure",
 }
 POLICY_ORDER = list(POLICY_LABELS)
+
+# Short labels of the usage and spending measures (AIToken): the longest full answer is 107 characters.
+TOKEN_LABELS = {
+    "Set limits on AI tool or model usage or spending": "Limits on usage or spending",
+    "Reviewed internal usage or spending data for AI tools or models": "Reviewed usage or spending data",
+    "Approved different AI tools or models for different types of work": "Approved tools by type of work",
+    "Set limits on who can use certain AI tools or models": "Limits on who can use which tools",
+    "Increased spending on AI tools or models because results justified it": "Increased spending, results justified it",
+    "Compared buying an AI tool with building something internally": "Compared buying with building",
+    "Stopped using or reduced spending on other software tools while increasing investment in AI tools or models":
+        "Cut other software to invest in AI",
+    "Negotiated shorter commitments or the ability to switch AI tools or models over time":
+        "Negotiated shorter commitments",
+}
 ORG_ORDER = list(common.ORG_SIZE_GROUPS)
 
 # The answers to "what do you do before using an AI-generated answer" (AIWorkNext), in the order of the survey.
@@ -110,7 +124,7 @@ def policies(respondents: pd.DataFrame):
     and non-users alike. Returns (table, n): policy (short label), respondents, share, enough, in POLICY_ORDER."""
     table, n = common.single_choice_shares(respondents, "AIUse", order=POLICY_ORDER)
     table["policy"] = table["answer"].map(POLICY_LABELS)
-    table["enough"] = table["respondents"] >= common.MIN_RESPONDENTS
+    table["enough"] = n >= common.MIN_RESPONDENTS
     table["share"] = table["share"].where(table["enough"])
     return table[["policy", "respondents", "share", "enough"]], n
 
@@ -144,6 +158,9 @@ def adoption_criteria(respondents: pd.DataFrame):
 
 def usage_measures(respondents: pd.DataFrame):
     """What the organisation did about AI usage and spending (AIToken, several answers), among the respondents
-    who answered it, AI users and non-users alike. Returns (table, n), most ticked first."""
+    who answered it, AI users and non-users alike. Returns (table, n), most ticked first: option (short label),
+    answer (full text), respondents, share."""
     table, n = common.multi_choice_shares(respondents, "AIToken")
+    table["answer"] = table["option"]
+    table["option"] = table["answer"].map(TOKEN_LABELS).fillna(table["answer"])
     return _blank_if_small(table, n), n

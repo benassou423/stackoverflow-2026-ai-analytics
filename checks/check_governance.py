@@ -43,6 +43,8 @@ def check_policy_reference():
     assert table.set_index("policy").loc["Measured in performance", "respondents"] == 1321
     assert round(100 * g.share_of(table, "Measured in performance", "policy"), 1) == 10.5
     assert table["respondents"].sum() == n
+    france, n_france = g.policies(g.filter_selection(population(), "France"))
+    assert n_france >= 100 and france["share"].notna().all()  # a policy few chose keeps its share when n is large
 
 
 def check_policy_by_size_reference():
