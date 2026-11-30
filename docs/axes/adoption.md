@@ -40,16 +40,16 @@ all countries:
   499, 23.9% (n = 2,565) 500 to 4,999, 36.5% (n = 2,812) 5,000 or more: the one kind where size makes a clear
   difference.
 - By role (the twelve most frequent roles are drawn), coding assistants: 84.0% of AI/ML engineers (n = 231),
-  81.0% of software or solutions architects (n = 1,187), 73.7% of full-stack developers (n = 4,356), 53.8% of
-  embedded developers (n = 483).
+  81.0% of software or solutions architects (n = 1,187), 73.7% of the respondents whose role is full-stack developer (n = 4,356), 53.8% of
+  those whose role is embedded developer (n = 483).
 - How often each kind is used (among those who use it and answered): daily 75.5% (n = 10,041) for coding
   assistants, 66.4% (n = 9,052) for chat tools, 65.0% (n = 4,076) for agents, 48.2% (n = 2,869) for internal
-  tools. In France: coding assistants 72.5% (n = 335), internal tools 40.4% (n = 89).
+  tools. In France: coding assistants 72.5% (n = 335), internal tools not shown (89 respondents, under the minimum of 100).
 - Daily users of a coding assistant who answered the workday question (n = 7,532): 38.7% use AI tools four
   hours or more a day, 27.8% two to four hours, 23.1% one to two hours.
 - 2025 against 2026, share using at least one AI tool, by experience: under 5 years 84.6% then 85.0%, 5 to 9
   years 82.8% then 87.0%, 10 to 19 years 80.5% then 88.2%, 20 years or more 74.7% then 86.4% (2026 n from 2,076
-  to 4,692, 2025 n from 4,969 to 9,121). By organisation size, from fewer than 20 to 5,000 or more: 81.2% then
+  to 4,692, 2025 n from 4,969 to 9,121). By organisation size, from fewer than 20 to 5,000 or more: 81.1% then
   84.5%, 81.6% then 87.8%, 79.5% then 88.5%, 78.4% then 87.9%. The rise is larger for the more experienced and
   for the larger organisations, with the wording limit below.
 
