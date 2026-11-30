@@ -141,12 +141,14 @@ with compare:
     compare_on = st.toggle("Compare with the 2025 survey", value=False, key=f"compare_{version}",
                            help="Off by default: the 2025 file (141 MB) is only read when you ask. The same "
                                 "filters are applied to both years. Model vendors only.")
-    st.info("**Same population in both years.** In 2025 the model question was shown to respondents who answered "
-            "Yes to \"did you use or integrate specific LLMs to power your tools in the last year\"; in 2026 it "
-            "was shown without that gate. Both years are therefore counted among the respondents who named at "
-            "least one model they used in the past year (docs/HARMONISATION.md, section 4). The wording also "
-            "differs (2025: \"development work\", 2026: \"work\"), and the 2025 list names model families, "
-            "not vendors.")
+    if family == tools.VENDORS:
+        st.info("**The closest common population, not an identical one.** In 2025 the model question was shown to "
+                "respondents who answered Yes to \"did you use or integrate specific LLMs to power your development "
+                "tools or applications in the last year\" (a few who skipped that question answered it too); those "
+                "who answered No never saw it. In 2026 nothing gates the question. Both years are therefore counted "
+                "among the respondents who named at least one model they used in the past year, but the 2025 gate "
+                "has no 2026 counterpart (docs/HARMONISATION.md, section 4). The wording also differs (2025: "
+                "\"development work\", 2026: \"work\"), and the 2025 list names model families, not vendors.")
     if family != tools.VENDORS:
         st.caption("The comparison exists for model vendors only: the 2025 survey did not ask about coding "
                    "assistants and agents in the same way. Choose \"Model vendors\" in the Family filter.")
