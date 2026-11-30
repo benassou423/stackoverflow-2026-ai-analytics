@@ -1,7 +1,7 @@
 # Technical architecture
 
-Step 3 of the project. The five axis pages and their modules are **planned, not built yet**: they are marked
-"planned" below, and only the dashboard exists today. One rule organises everything: **no Streamlit in the logic, no analysis in the
+Step 3 of the project. The app has six pages: the main dashboard and the five axes, each with its view, its logic
+module, its checks and its notes. One rule organises everything: **no Streamlit in the logic, no analysis in the
 interface.** The package `logic/` decides what is true (who counts, how a share is computed); `app.py`,
 `views/` and `ui.py` decide what is shown. Every function of `logic/` can be called from a terminal,
 without starting the app.
@@ -12,22 +12,22 @@ without starting the app.
 app.py                         entry point: page configuration and menu of the pages
 views/
   dashboard.py                 main dashboard (the page the app opens on)
-  adoption.py                  axis 1, planned
-  trust.py                     axis 2, planned
-  tools.py                     axis 3, planned
-  use_cases.py                 axis 4, planned
-  governance.py                axis 5, planned
+  adoption.py                  axis 1
+  trust.py                     axis 2
+  tools.py                     axis 3
+  use_cases.py                 axis 4
+  governance.py                axis 5
 ui.py                          Streamlit helpers shared by the pages
 logic/                         the analysis, no Streamlit inside
   data.py                      files, download, population, derived columns
   harmonise.py                 2025 answers brought to the 2026 form
   common.py                    filters and share computations shared by every page
   dashboard.py                 indicators of the main dashboard
-  adoption.py, trust.py, tools.py, usecases.py, governance.py    one module per axis, planned
+  adoption.py, trust.py, tools.py, usecases.py, governance.py    one module per axis
 get_data.py                    downloads the survey files into data/
 checks/                        assert-based checks of the logic, run in a terminal
 notebooks/                     exploration of the 2026 file, comparison with 2025
-docs/                          framing, architecture, harmonisation, decisions (docs/axes/: planned)
+docs/                          framing, architecture, harmonisation, decisions; docs/axes/: one note per axis
 data/                          the survey files, downloaded, never committed
 ```
 
@@ -50,16 +50,15 @@ data/                          the survey files, downloaded, never committed
 | A share by group | | `common.share_by_group` |
 | Main dashboard: indicators, key figure, 2025 comparison | `views/dashboard.py` | `dashboard.compute_kpis`, `dashboard.adoption_trust_gap`, `dashboard.compare_years` |
 | Title and figure title that only claim what the selection supports | `views/dashboard.py` | `dashboard.claim_holds` (rule: [`DECISIONS.md`](DECISIONS.md) section 7), `dashboard.KEY_BAR` (the bar in the accent colour) |
-| Axis 1 Adoption (planned) | `views/adoption.py` | `adoption.py` |
-| Axis 2 Trust (planned) | `views/trust.py` | `trust.py` |
-| Axis 3 Tools (planned) | `views/tools.py` | `tools.py` |
-| Axis 4 Use cases (planned) | `views/use_cases.py` | `usecases.py` |
-| Axis 5 Risks and governance (planned) | `views/governance.py` | `governance.py` |
+| Axis 1 Adoption | `views/adoption.py` | `adoption.py` |
+| Axis 2 Trust | `views/trust.py` | `trust.py` |
+| Axis 3 Tools | `views/tools.py` | `tools.py` |
+| Axis 4 Use cases | `views/use_cases.py` | `usecases.py` |
+| Axis 5 Risks and governance | `views/governance.py` | `governance.py` |
 
-The pages are Streamlit pages declared in `app.py` with `st.navigation`: the dashboard first, then
-the axes whose file exists (`app.py` adds an axis to the menu only when its view is in the repository).
-The target is six pages. An axis is two files of its own (one view, one logic module), which is what lets
-each axis live on its own branch and be merged without touching the others.
+The six pages are Streamlit pages declared one by one in `app.py` with `st.navigation`: the dashboard
+first, then the five axes in their order. An axis is two files of its own (one view, one logic module), which is
+what let each axis live on its own branch and be merged without touching the others.
 
 ## The flow of the data
 
@@ -123,7 +122,8 @@ The filters that belong to one axis come back to their default values when the r
 
 - The common core is built on `main`: data, population, harmonisation, shared logic, `ui.py`, main
   dashboard.
-- Planned: each axis is built on its branch (`axis/adoption`, `axis/trust`, `axis/tools`, `axis/use-cases`,
-  `axis/governance`, not created yet) and merged into `main` with a merge commit. An axis adds its view, its
-  logic module, its check and its notes in `docs/axes/` (not created yet); it does not edit the files of the
-  core.
+- Each axis was built by its owner on its branch (`axis/adoption`, `axis/trust`, `axis/tools`, `axis/use-cases`,
+  `axis/governance`) and merged into `main` through a pull request, with a merge commit. An axis adds its view,
+  its logic module, its checks and its note in `docs/axes/`; it does not edit the files of the core (the only
+  exceptions are the Trust and Tools sections of `docs/HARMONISATION.md`, and the text of the attitude row of
+  `harmonise.COMPARISONS`). The owners are named in [`FRAMING.md`](FRAMING.md).
