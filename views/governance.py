@@ -173,7 +173,7 @@ with data_tab:
     measures_table, _ = g.usage_measures(selection)
     st.markdown(f"**Usage and spending measures** · respondents in work · n = {n_measures:,}")
     st.dataframe(measures_table, hide_index=True, column_config={
-        "option": "Measure", "respondents": "Respondents", "share": share_format})
+        "option": "Measure", "answer": "Full answer", "respondents": "Respondents", "share": share_format})
 
 # ---------------------------------------------------------------- tab 1: the finding
 with finding:
