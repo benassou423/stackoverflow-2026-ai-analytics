@@ -170,6 +170,16 @@ with data_tab:
         st.dataframe(g.check_by_group(selection, check, by), hide_index=True, column_config={
             "group": "Group", "respondents": "Respondents who gave the grouping answer", "share": share_format,
             "enough": "100 or more"})
+    if policies:
+        st.markdown("**AI policy by organisation size**")
+        st.caption("Not shown: with a filter on the AI policy, this table would only restate the filter.")
+    else:
+        size_data, n_size = g.policy_by_size(selection)
+        st.markdown(f"**AI policy by organisation size** · respondents in work who answered both questions · "
+                    f"n = {n_size:,}")
+        st.dataframe(size_data, hide_index=True, column_config={
+            "policy": "AI policy", "org_size": "Organisation size", "respondents": "Respondents of this size",
+            "share": share_format, "enough": "100 or more"})
     adoption_table, _ = g.adoption_criteria(selection)
     st.markdown(f"**Criteria to adopt an AI tool** · respondents in work · n = {n_criteria:,}")
     st.dataframe(adoption_table, hide_index=True, column_config={
