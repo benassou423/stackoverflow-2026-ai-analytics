@@ -13,6 +13,7 @@ CODING, CHAT, AGENTS, INTERNAL = adoption.KINDS
 
 @cache
 def population(year=2026):
+    # loaded once per year: every check reuses the same table
     return data.load_respondents(year)
 
 
@@ -26,7 +27,7 @@ def counts(table, key):
     return dict(zip(table[key], table["respondents"]))
 
 
-# Reference (n, respondents who use the kind) by group, counted from the raw file.
+# Reference (n, respondents who use the kind) by group, counted from the raw file by an independent script.
 CODING_BY_EXPERIENCE = {"Under 5 years": (2076, 1301), "5 to 9 years": (2622, 1869),
                         "10 to 19 years": (4692, 3546), "20 years or more": (4608, 3304)}
 INTERNAL_BY_ORG_SIZE = {"Fewer than 20": (3581, 431), "20 to 499": (4907, 797),
@@ -35,6 +36,7 @@ CHAT_BY_AGE = {"18-24 years old": (1062, 661), "25-34 years old": (4352, 2757), 
                "45-54 years old": (2511, 1671), "55-64 years old": (1141, 715), "65 years or older": (291, 158)}
 CODING_BY_ROLE = {"Developer, full-stack": (4356, 3210), "Developer, back-end": (2135, 1648),
                   "Architect, software or solutions": (1187, 962), "AI/ML engineer": (231, 194)}
+# The 12 most frequent roles, in order (the ones the page draws).
 TOP_ROLES = ["Developer, full-stack", "Developer, back-end", "Architect, software or solutions",
              "Developer, desktop or enterprise applications", "Developer, embedded applications or devices",
              "Developer, front-end", "Developer, mobile", "Engineering manager", "DevOps engineer or professional",
@@ -55,9 +57,11 @@ def check_who_was_asked():
     for kind, column, n in zip(adoption.KINDS, ("AIFreq_1", "AIFreq_2", "AIFreq_3", "AIFreq_4"),
                                (10041, 9052, 4076, 2869)):
         ticked = common.selected(table, "AISelect", kind)
+        # nobody answered the frequency of a kind without having ticked it
         assert table.loc[~table.index.isin(ticked[ticked].index), column].notna().sum() == 0
         assert table[column].notna().sum() == n
     frequencies = table[[f"AIFreq_{i}" for i in range(1, 5)]]
+    # nobody answered AIDaily without using at least one kind every day
     assert table.loc[~(frequencies == "Daily").any(axis=1), "AIDaily"].notna().sum() == 0
     assert table["AIDaily"].notna().sum() == 9420
 
@@ -71,6 +75,7 @@ def check_kind_shares():
     table, n = adoption.kind_shares(common.filter_respondents(population(), "France"))
     assert n == 535 and table["respondents"].tolist() == [335, 289, 102, 89]
     assert [pct(s) for s in table["share"]] == [62.6, 54.0, 19.1, 16.6]
+    # an answer that looks like a kind without being equal to it is not counted (no substring test)
     answers = population().head(300).copy()
     answers["AISelect"] = "AI coding assistants or coding agents plus"        # not an option
     assert adoption.kind_shares(answers)[0]["respondents"].sum() == 0
@@ -138,6 +143,7 @@ def check_adoption_by_group():
     for row in table.itertuples():
         if row.group in CODING_BY_ROLE:
             assert (row.respondents, round(row.share * row.respondents)) == CODING_BY_ROLE[row.group]
+    # France: the band "under 5 years" (74 respondents) is under the minimum
     france, n = adoption.adoption_by_group(common.filter_respondents(population(), "France"), CODING, "experience_band")
     assert france["respondents"].tolist() == [74, 122, 188, 146] and france["enough"].tolist() == [False, True, True, True]
     assert round(france.loc[3, "share"] * 146) == 99
@@ -177,6 +183,7 @@ def check_compare_with_2025():
             assert (row.respondents_2026, round(row.share_2026 * n26), row.respondents_2025, round(row.share_2025 * n25)) \
                 == (n26, k26, n25, k25)
             assert abs(row.change - (k26 / n26 - k25 / n25)) < 1e-12
+    # France: "under 5 years" has 74 respondents in 2026, so no change is shown for that group
     table, n_2026, n_2025 = adoption.compare_uses_ai(common.filter_respondents(population(), "France"),
                                                      common.filter_respondents(population(2025), "France"),
                                                      "experience_band")
@@ -212,6 +219,7 @@ def check_empty_and_tiny_selections():
             assert adoption.workday_of_daily_users(selection, kind)[1] <= 30
         for by in adoption.COMPARE_DIMENSIONS.values():
             adoption.compare_uses_ai(selection, selection, by)
+    # empty case: n = 0, every share is NaN or None, never 0
     shares, n = adoption.kind_shares(empty)
     assert n == 0 and shares["share"].isna().all()
     figures = adoption.summary(empty)
@@ -223,6 +231,7 @@ def check_empty_and_tiny_selections():
 
 def main():
     """Run every check of this module, print one line each, return how many passed."""
+    # every object of the module whose name starts with check_ is a check
     checks = [value for name, value in globals().items() if name.startswith("check_")]
     for check in checks:
         check()
