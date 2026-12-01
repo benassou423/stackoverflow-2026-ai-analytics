@@ -205,7 +205,31 @@ def check_keep_table():
     assert drawn.loc[0, "tool"] == "Zhipu AI" and abs(drawn.loc[0, "keep_share"] - 126 / 183) < 1e-12
 
 
-# Check 9: a filter gives a subset, does not modify the original table, and matches options EXACTLY.
+# Check 9: the Explore tab can rank the tools by three measures (default: users who want to keep the tool).
+def check_explore_measures():
+    """The Explore tab ranks the tools by the share who keep the tool (default), who used it or who want it next."""
+    assert list(tools.EXPLORE_MEASURES.values()) == ["keep_share", "used_share", "want_share"]
+    result, n = tools.tool_table(population(), tools.ASSISTANTS)
+    default, left_default = tools.keep_table(result)
+    assert default.equals(tools.keep_table(result, "keep_share")[0])           # the default is unchanged
+    for column in tools.EXPLORE_MEASURES.values():
+        drawn, left_out = tools.keep_table(result, column)
+        assert (len(drawn), left_out) == (26, 7)                              # same tools, only the order changes
+        assert drawn[column].is_monotonic_decreasing
+        assert (drawn["used_users"] >= common.MIN_RESPONDENTS).all()
+    used = tools.keep_table(result, "used_share")[0]
+    assert used["tool"].tolist()[:3] == ["Claude Code", "GitHub Copilot", "OpenAI Codex"]
+    assert abs(used.loc[0, "used_share"] - 7110 / 10408) < 1e-12
+    want = tools.keep_table(result, "want_share")[0]
+    assert want["tool"].tolist()[:5] == ["Claude Code", "GitHub Copilot", "OpenAI Codex", "Open Code", "Cursor"]
+    assert abs(want.loc[0, "want_share"] - 4384 / 10408) < 1e-12 and abs(want.loc[3, "want_share"] - 1168 / 10408) < 1e-12
+    # a tiny selection draws nothing, whatever the measure
+    tiny = common.filter_respondents(population(), "France", org_sizes=["Fewer than 20"])
+    for column in tools.EXPLORE_MEASURES.values():
+        assert tools.keep_table(tools.tool_table(tiny, tools.ASSISTANTS)[0], column)[0].empty
+
+
+# Check 10: a filter gives a subset, does not modify the original table, and matches options EXACTLY.
 def check_filters_are_filters():
     """The organisation-size filter returns a subset that adds up, the table received is untouched, and an
     option is matched exactly: "Cursor" is not "Cursor Pro", "Google AI" is not "Google AI Studio"."""
@@ -228,7 +252,7 @@ def check_filters_are_filters():
     assert n == 2 and counts(result, ["Google AI", "Google AI Studio"]) == {"Google AI": (1, 0, 0), "Google AI Studio": (1, 0, 0)}
 
 
-# Check 10: 2025/2026 vendor comparison, against the raw CSV (all countries, France, 5,000+).
+# Check 11: 2025/2026 vendor comparison, against the raw CSV (all countries, France, 5,000+).
 def check_compare_vendors():
     """The share of each vendor used in 2025 and in 2026, among respondents who named a model they used,
     against the raw files: all countries, France and 5,000 or more. Same population in both years."""
@@ -252,7 +276,7 @@ def check_compare_vendors():
     assert (pct(table.set_index("vendor").loc["Anthropic", "share_2025"]), pct(table.set_index("vendor").loc["OpenAI", "share_2025"])) == (44.7, 85.2)
 
 
-# Check 11: the population rule of 2025 (14,172 respondents who named a model; 9,820 in 2026).
+# Check 12: the population rule of 2025 (14,172 respondents who named a model; 9,820 in 2026).
 def check_compare_population_rule():
     """In the 2025 file the model question was shown to those who answered Yes to AIModelsChoice (13,752
     answered it), nobody who answered No, and 420 who skipped that gate also answered. The comparison
@@ -269,7 +293,7 @@ def check_compare_population_rule():
     assert n_without == 14172 - len(only_unmapped)
 
 
-# Check 12: an empty or tiny selection (95 respondents) does not fail; shares are NaN or None, never 0.
+# Check 13: an empty or tiny selection (95 respondents) does not fail; shares are NaN or None, never 0.
 def check_empty_and_tiny_selections():
     """An empty selection and one of 95 respondents (Fewer than 20 employees, France) do not fail: n is 0
     or small, shares are NaN or None (never 0), nothing is drawn and the claim does not hold."""
