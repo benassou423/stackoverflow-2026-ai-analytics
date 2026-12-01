@@ -3,9 +3,9 @@
 
 They need the survey files: uv run python get_data.py
 """
-# CONTRÔLES de l'axe Tools : on compare ce que calcule logic/tools.py à des chiffres recomptés À PART
-# depuis le fichier CSV brut, par un autre code. Si un calcul de l'appli est faux, un assert échoue.
-# Lancer : uv run python -m checks
+# CHECKS of the Tools axis: we compare what logic/tools.py computes with figures recounted SEPARATELY
+# from the raw CSV file, with other code. If a computation of the app is wrong, an assert fails.
+# Run: uv run python -m checks
 import math
 from functools import cache
 
@@ -14,19 +14,19 @@ import pandas as pd
 from logic import common, data, tools
 
 
-# population() charge les répondants une seule fois (cache), pour que les contrôles restent rapides.
+# population() loads the respondents once (cache) so that the checks stay fast.
 @cache
 def population(year=2026):
     return data.load_respondents(year)
 
 
-# Transforme une part en pourcentage arrondi à une décimale, pour la comparer aux chiffres de référence.
+# Turn a share into a percentage rounded to one decimal, to compare it with the reference figures.
 def pct(share):
     """A share as a percentage with one decimal."""
     return round(100 * share, 1)
 
 
-# Extrait (utilisés, voulus, gardés) de quelques outils d'un tableau, pour les comparer aux références.
+# Extract (used, wanted, kept) of a few tools from a table, to compare them with the references.
 def counts(table, tool_names):
     """(used, wanted, kept) respondents of the tools of the list, as {tool: (used, wanted, kept)}."""
     rows = table.set_index("tool")
@@ -34,13 +34,13 @@ def counts(table, tool_names):
             for t in tool_names}
 
 
-# Les outils et fournisseurs vérifiés (quelques grands et quelques petits).
+# The tools and vendors checked (a few big and a few small ones).
 ASSISTANTS = ["Claude Code", "GitHub Copilot", "OpenAI Codex", "Cursor", "Pi", "Open Code", "Emdash"]
 VENDORS = ["Anthropic", "OpenAI", "Google AI", "Microsoft", "Mistral AI", "Moonshot AI", "Reka"]
 
 # Reference (used, wanted, kept) per tool and n, counted from the raw file.
-# Chiffres de référence : (n, [(utilisés, voulus, gardés) de chaque outil]), pour tous les pays, la France
-# et les organisations de 5 000 personnes ou plus. Comptés depuis le CSV brut, sans le code de l'appli.
+# Reference figures: (n, [(used, wanted, kept) of each tool]), for all countries, France
+# and organisations of 5,000 people or more. Counted from the raw CSV, without the code of the app.
 ASSISTANTS_ALL = (10408, [(7110, 4384, 3322), (6167, 2002, 1708), (3107, 1767, 1061), (2713, 1161, 589),
                           (436, 647, 187), (1370, 1168, 615), (53, 162, 12)])
 ASSISTANTS_FRANCE = (371, [(245, 158, 116), (199, 68, 59), (64, 48, 25), (80, 24, 13), (13, 17, 6), (45, 39, 19), (0, 1, 0)])
@@ -53,7 +53,7 @@ VENDORS_5000 = (2089, [(1579, 1028, 952), (1528, 683, 653), (1074, 541, 487), (7
                        (59, 68, 31), (6, 7, 2)])
 
 # Reference (users in 2026, users in 2025) per vendor present in both years, and the two n.
-# Références de la comparaison 2025/2026 : (n 2026, n 2025, {fournisseur: (utilisateurs 2026, utilisateurs 2025)}).
+# References of the 2025/2026 comparison: (n 2026, n 2025, {vendor: (users 2026, users 2025)}).
 COMPARE_ALL = (9820, 14172, {"Anthropic": (7689, 6341), "OpenAI": (7401, 12069), "Google AI": (5275, 5881),
                              "Microsoft": (2735, 727), "DeepSeek": (1721, 3559), "Alibaba Qwen": (975, 698),
                              "Mistral AI": (958, 1471), "xAI": (706, 1480), "Meta AI": (548, 2560),
@@ -64,7 +64,7 @@ COMPARE_5000 = (2041, 2454, {"Anthropic": (1579, 1010), "OpenAI": (1528, 2059), 
                              "DeepSeek": (278, 548), "Meta AI": (108, 473)})
 
 
-# Contrôle 1 : qui a répondu. Les questions ne sont pas réservées aux utilisateurs d'IA (des non-utilisateurs ont répondu).
+# Check 1: who answered. The questions are not limited to AI users (some non-users answered).
 def check_who_was_asked():
     """Neither matrix question is gated on the use of AI tools: non-users and respondents who skipped
     AISelect answered some columns. 10,408 answered the assistants question, 10,008 the vendors one."""
@@ -81,7 +81,7 @@ def check_who_was_asked():
     assert len(only_want) == 350 and len(tools.answered_matrix(only_want, tools.ASSISTANTS)) == 350
 
 
-# Contrôle 2 : « admired » vaut exactement « utilisé ET voulu », ce qui justifie le calcul « veulent le garder ».
+# Check 2: "admired" is exactly "used AND wanted", which justifies the "want to keep" computation.
 def check_admired_is_used_and_wanted():
     """Admired is exactly "used AND wanted" in the raw answers of both matrices, which is what makes
     "kept / used" the share of a tool's users who want to keep it."""
@@ -94,7 +94,7 @@ def check_admired_is_used_and_wanted():
         assert all(b == a for b, a in zip(both, as_set(admired)))
 
 
-# Contrôle 3 : pour 7 assistants, les nombres d'utilisateurs / de « veulent » / de « gardés » sont ceux du CSV brut (3 sélections).
+# Check 3: for 7 assistants, the numbers of users / "want" / "kept" are those of the raw CSV (3 selections).
 def check_assistants_counts():
     """Used, wanted and kept respondents of seven assistants, all countries, France and 5,000 or more
     employees, against the raw file; n is the respondents who answered the question."""
@@ -109,7 +109,7 @@ def check_assistants_counts():
     assert len(result) == 33 and result["tool"].is_unique
 
 
-# Contrôle 4 : la même chose pour 7 fournisseurs ; « Other, please specify » compte dans n mais n'est pas une ligne.
+# Check 4: the same for 7 vendors; "Other, please specify" counts in n but is not a row.
 def check_vendors_counts():
     """The same for seven model vendors; "Other, please specify" counts in n and is not a row."""
     table = population()
@@ -123,7 +123,7 @@ def check_vendors_counts():
     assert len(result) == 22 and "Other, please specify" not in result["tool"].tolist()
 
 
-# Contrôle 5 : les tableaux sont cohérents (part × n = nombre, gardés ≤ utilisés, tri, jamais 0 sans utilisateur).
+# Check 5: the tables are consistent (share x n = count, kept <= used, order, never 0 without users).
 def check_tables_add_up():
     """Shares are counts over n, kept is never more than used or wanted, tools come most used first,
     and the n of an assistant selection is not the sum of anything drawn."""
@@ -146,7 +146,7 @@ def check_tables_add_up():
     assert len(tools.most_used(tools.tool_table(population(), tools.ASSISTANTS)[0], 500)) == 33
 
 
-# Contrôle 6 : le constat. Claude Code 42,1 % contre 19,2 % ; même chose en France ; chez les 5 000+, Copilot est le plus utilisé.
+# Check 6: the finding. Claude Code 42.1% against 19.2%; same in France; among 5,000+, Copilot is the most used.
 def check_finding_and_claim():
     """The finding of the page: Claude Code is the most wanted assistant, 42.1% against 19.2% for GitHub
     Copilot; the same in France and in the largest organisations, where Copilot is the most used."""
@@ -172,7 +172,7 @@ def check_finding_and_claim():
     assert (pct(vendors["most_used"][1]), pct(vendors["most_wanted"][1]), pct(vendors["second_wanted"][1])) == (76.8, 50.3, 32.0)
 
 
-# Contrôle 7 : la règle du constat (seuil de 1,5, moins de 100 répondants, rapport impossible à calculer).
+# Check 7: the rule of the claim (threshold of 1.5, fewer than 100 respondents, ratio that cannot be computed).
 def check_claim_rule():
     """The claim fails when the most wanted tool is not far enough ahead, when the ratio cannot be
     computed, or when fewer than 100 respondents answered."""
@@ -184,7 +184,7 @@ def check_claim_rule():
     assert not tools.claim_holds({**base, "n": 99})
 
 
-# Contrôle 8 : l'onglet Explore. 26 outils dessinés et 7 écartés ; en France 2 dessinés et 25 écartés ; Zhipu AI en tête par la part.
+# Check 8: the Explore tab. 26 tools drawn and 7 left out; in France 2 drawn and 25 left out; Zhipu AI leads by share.
 def check_keep_table():
     """Tools with at least 100 users, sorted by the share of their users who want to keep them; the
     others are only counted. All countries: 26 tools drawn and 7 left out; France: 2 and 25."""
@@ -205,7 +205,7 @@ def check_keep_table():
     assert drawn.loc[0, "tool"] == "Zhipu AI" and abs(drawn.loc[0, "keep_share"] - 126 / 183) < 1e-12
 
 
-# Contrôle 9 : un filtre donne un sous-ensemble, ne modifie pas la table d'origine, et compare les options EXACTEMENT.
+# Check 9: a filter gives a subset, does not modify the original table, and matches options EXACTLY.
 def check_filters_are_filters():
     """The organisation-size filter returns a subset that adds up, the table received is untouched, and an
     option is matched exactly: "Cursor" is not "Cursor Pro", "Google AI" is not "Google AI Studio"."""
@@ -228,7 +228,7 @@ def check_filters_are_filters():
     assert n == 2 and counts(result, ["Google AI", "Google AI Studio"]) == {"Google AI": (1, 0, 0), "Google AI Studio": (1, 0, 0)}
 
 
-# Contrôle 10 : comparaison 2025/2026 des fournisseurs, comparée au CSV brut (tous pays, France, 5 000+).
+# Check 10: 2025/2026 vendor comparison, against the raw CSV (all countries, France, 5,000+).
 def check_compare_vendors():
     """The share of each vendor used in 2025 and in 2026, among respondents who named a model they used,
     against the raw files: all countries, France and 5,000 or more. Same population in both years."""
@@ -252,7 +252,7 @@ def check_compare_vendors():
     assert (pct(table.set_index("vendor").loc["Anthropic", "share_2025"]), pct(table.set_index("vendor").loc["OpenAI", "share_2025"])) == (44.7, 85.2)
 
 
-# Contrôle 11 : la règle de population de 2025 (14 172 répondants qui ont cité un modèle ; 9 820 en 2026).
+# Check 11: the population rule of 2025 (14,172 respondents who named a model; 9,820 in 2026).
 def check_compare_population_rule():
     """In the 2025 file the model question was shown to those who answered Yes to AIModelsChoice (13,752
     answered it), nobody who answered No, and 420 who skipped that gate also answered. The comparison
@@ -269,7 +269,7 @@ def check_compare_population_rule():
     assert n_without == 14172 - len(only_unmapped)
 
 
-# Contrôle 12 : une sélection vide ou minuscule (95 répondants) ne plante pas ; les parts sont NaN ou None, jamais 0.
+# Check 12: an empty or tiny selection (95 respondents) does not fail; shares are NaN or None, never 0.
 def check_empty_and_tiny_selections():
     """An empty selection and one of 95 respondents (Fewer than 20 employees, France) do not fail: n is 0
     or small, shares are NaN or None (never 0), nothing is drawn and the claim does not hold."""
@@ -296,7 +296,7 @@ def check_empty_and_tiny_selections():
     assert all(math.isnan(x) for x in table["change"])
 
 
-# Lance tous les contrôles ci-dessus (toutes les fonctions dont le nom commence par check_) et renvoie leur nombre.
+# Run every check above (every function whose name starts with check_) and return their number.
 def main():
     """Run every check of this module, print one line each, return how many passed."""
     checks = [value for name, value in globals().items() if name.startswith("check_")]
