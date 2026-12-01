@@ -247,9 +247,9 @@ with compare:
                             compared["share_2026"].tolist(), ("2025", "2026"),
                             "Share of respondents who used each model vendor, in 2025 and in 2026",
                             (ui.GREY, ui.ACCENT), "Share of respondents who named at least one model they used")
-            ui.population_caption(f"{who}, who named at least one model vendor they used", "2025 and 2026",
-                                  min(n_2026, n_2025),
-                                  note=f"n = {n_2026:,} in 2026 and {n_2025:,} in 2025; vendors present in both years")
+            who_vendor = f"{who}, who named at least one model vendor they used"
+            ui.population_caption(who_vendor, 2026, n_2026, note="vendors present in both years")
+            ui.population_caption(who_vendor, 2025, n_2025, note="vendors present in both years")
             # Notes on Anthropic and Microsoft: their rises come partly from the 2025 list, not only from the market.
             for row in compared[compared["note"] != ""].itertuples():
                 st.caption(f"**{row.vendor}.** {row.note}")
@@ -295,8 +295,9 @@ with data_tab:
                                     "share_2025": st.column_config.NumberColumn("Share 2025", format="percent"),
                                     "change": st.column_config.NumberColumn("Change, 2026 minus 2025", format="percent"),
                                     "note": "Note"})
-        ui.population_caption(f"{who}, who named at least one model vendor they used", "2025 and 2026",
-                              min(n_2026, n_2025), note=f"n = {n_2026:,} in 2026 and {n_2025:,} in 2025")
+        who_vendor = f"{who}, who named at least one model vendor they used"
+        ui.population_caption(who_vendor, 2026, n_2026)
+        ui.population_caption(who_vendor, 2025, n_2025)
 
 # ---------------------------------------------------------------- tab 1: the finding
 # ===== THE FINDING TAB (filled last) =====
