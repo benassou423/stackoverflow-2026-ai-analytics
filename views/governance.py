@@ -213,3 +213,17 @@ with finding:
                       highlight=[top], ns=[n_users] * len(mistakes_table))
     ui.population_caption("AI users who answered the AI mistakes question", 2026, n_users,
                           note="several answers: the shares add up to more than 100%")
+
+    # The sponsor is French: the same findings for France, as on the main dashboard, only when they rest on
+    # enough respondents. The other filters of the page are kept.
+    if countries == common.ALL_COUNTRIES:
+        france = g.filter_selection(respondents, "France", org_sizes, experience, policies)
+        france_mistakes, n_france = g.mistakes(france)
+        france_checks, n_france_checks = g.checks(france)
+        if n_france >= common.MIN_RESPONDENTS:
+            st.info(
+                f"**And in France?** Among the {n_france:,} AI users in work living in France{filters_text} who "
+                f"answered the AI mistakes question, "
+                f"{ui.percent(g.share_of(france_mistakes, g.PLAUSIBLE_WRONG), n_france)} name plausible but wrong "
+                f"code. Among the {n_france_checks:,} who answered the checks question, "
+                f"{ui.percent(g.share_of(france_checks, 'Use as-is'), n_france_checks)} use the answer as-is.")
