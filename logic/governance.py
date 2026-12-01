@@ -149,6 +149,17 @@ def policy_by_size(respondents: pd.DataFrame):
     return pd.DataFrame(rows), len(answered)
 
 
+def policy_by_size_matrix(table: pd.DataFrame):
+    """The table of policy_by_size laid out as a matrix, which is how a reader compares the sizes. Returns
+    (matrix, sizes): the matrix has one row per policy (short label, in POLICY_ORDER) and one column per size
+    group (in ORG_ORDER), each cell the share of that size group (NaN under MIN_RESPONDENTS); sizes holds the
+    number of respondents of each size group. The shares are the ones of policy_by_size, only rearranged."""
+    matrix = table.pivot(index="policy", columns="org_size", values="share")
+    matrix = matrix.reindex(index=list(POLICY_LABELS.values()), columns=ORG_ORDER)
+    sizes = table.drop_duplicates("org_size").set_index("org_size")["respondents"].reindex(ORG_ORDER)
+    return matrix, sizes
+
+
 def adoption_criteria(respondents: pd.DataFrame):
     """The criteria that matter most to adopt a tool (AIAdopt, up to three answers), among the respondents who
     answered it, AI users and non-users alike. Returns (table, n), most ticked first."""
