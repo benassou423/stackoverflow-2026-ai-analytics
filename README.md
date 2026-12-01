@@ -4,6 +4,9 @@ Final project of the ECE Data Visualisation module: a Streamlit analytics app on
 Developer Survey 2026, built for an IT services company of the French market that is equipping its
 engineering teams with coding assistants. It opens on one message, backed by filters the reader can
 change (countries, organisation size, experience), and offers an optional comparison with the 2025 survey.
+
+The app is deployed on Streamlit Community Cloud: https://so2026-ai-coding-assistants.streamlit.app . It downloads the survey files on its first start, so the first page can take about a minute.
+
 Five pages then go deeper, one per axis and per member of the group:
 
 | Page | Owner | The reader's question |

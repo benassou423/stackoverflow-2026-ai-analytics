@@ -9,6 +9,7 @@ from functools import cache
 from logic import common, data, trust
 
 
+# Survey table loaded once (cached); 2026 by default.
 @cache
 def population(year=2026):
     return data.load_respondents(year)
@@ -24,6 +25,8 @@ def counts(table):
     return dict(zip(table["answer"], table["respondents"]))
 
 
+# Reference numbers: counted from the raw CSV by a separate script that does not call logic/trust.py,
+# so a bug in the app code cannot hide itself in the checks.
 # Reference counts of AITrust, in the order of the ladder then "Not sure".
 ALL_COUNTS = [1480, 1872, 5881, 2004, 822, 40]          # n = 12,099
 FRANCE_COUNTS = [69, 57, 200, 61, 23, 2]                # n = 412
@@ -51,17 +54,21 @@ def check_who_was_asked():
     """Nobody who does not use an AI tool answered the trust, attitude or complex-tasks question;
     12,279 respondents in work use one, 12,099 of them answered the trust question."""
     table = population()
+    # uses_ai can be missing; a missing value counts as not a user.
     users = table["uses_ai"].fillna(False).astype(bool)
     assert users.sum() == 12279
+    # Non-users have no answer: this confirms the three questions were asked to users only.
     for column in ("AITrust", "AISentiment", "AIComplex"):
         assert table.loc[~users, column].notna().sum() == 0, column
     assert table.loc[users, "AITrust"].notna().sum() == 12099
+    # AIAvoid is different: it was also asked to non-users.
     assert table["AIAvoid"].notna().sum() == 12388
     assert table.loc[~users, "AIAvoid"].notna().sum() == 1807         # 1,752 non-users and 55 who skipped AISelect
 
 
 def check_ladder_all_countries():
     """The six answers of AITrust, with the counts of the raw file; the shares add up to one."""
+    # Order of the answers, counts against the raw file, and shares adding up to one.
     table, n = trust.trust_ladder(population())
     assert n == 12099
     assert table["answer"].tolist() == trust.TRUST_LADDER + [trust.NOT_SURE]
@@ -82,7 +89,9 @@ def check_summary_and_claim():
     """The figures of the finding, all countries and France; the claim holds for both."""
     k = trust.ladder_summary(population())
     assert k["n"] == 12099
+    # 6.8 / 76.3 / 23.4 / 48.6 are the percentages of the ladder table in docs/axes/trust.md.
     assert (pct(k["share_top"]), pct(k["share_verify_or_less"]), pct(k["share_many_tasks"]), pct(k["share_verify"])) == (6.8, 76.3, 23.4, 48.6)
+    # First three rungs + two top rungs = everybody except 'Not sure' (40 respondents).
     assert abs(k["share_verify_or_less"] + k["share_many_tasks"] - (1 - 40 / 12099)) < 1e-12
     assert trust.claim_holds(k)
     france = trust.ladder_summary(common.filter_respondents(population(), "France"))
@@ -93,6 +102,7 @@ def check_summary_and_claim():
 
 def check_claim_rule():
     """The claim fails when the top rung is common, when no majority stops at verification, or when n is small."""
+    # One valid case, then each assert breaks one condition of the claim.
     base = {"n": 500, "share_top": 0.07, "share_verify_or_less": 0.76}
     assert trust.claim_holds(base)
     assert not trust.claim_holds({**base, "share_top": 0.30})
@@ -105,12 +115,15 @@ def check_frequency_filter():
     """The filter behaves like a filter: empty keeps all, it keeps a subset, choices add up, it is
     matched exactly, and the table received is not modified."""
     table = population()
+    # Keep a copy to prove the filter does not modify the table it receives.
     before = table["AIFreq_1"].copy()
     assert len(trust.filter_by_frequency(table)) == len(table)
     sizes = {f: len(trust.filter_by_frequency(table, [f])) for f in trust.FREQUENCY_CHOICES}
+    # Counts of AIFreq_1 among respondents in work, not only among those who answered the trust question.
     assert sizes == {"Daily": 7577, "Weekly": 1948, "Monthly or Infrequent": 516}
     assert len(trust.filter_by_frequency(table, ["Daily", "Weekly"])) == 7577 + 1948
     assert len(trust.filter_by_frequency(table, trust.FREQUENCY_CHOICES)) == 10041
+    # Exact match: 'Monthly' is not 'Monthly or Infrequent'.
     assert len(trust.filter_by_frequency(table, ["Monthly"])) == 0           # not "Monthly or Infrequent"
     assert len(trust.filter_by_frequency(table, ["daily"])) == 0
     assert table["AIFreq_1"].equals(before)
@@ -135,15 +148,18 @@ def check_indicators_by_group():
     """Each indicator by frequency, experience and organisation size, against the raw counts; the
     indicators are matched on exact answers (the two top rungs make 2,826 of 12,099)."""
     for dimension, reference in [("AIFreq_1", BY_FREQUENCY), ("experience_band", BY_EXPERIENCE), ("org_size_group", BY_ORG_SIZE)]:
+        # For each dimension: n and number of true answers against the raw counts.
         for indicator, groups in reference.items():
             table, n = trust.indicator_by_group(population(), indicator, dimension)
             assert n == table["respondents"].sum()
             rows = table.set_index("group")
             for group, (answered, true) in groups.items():
                 assert rows.loc[group, "respondents"] == answered, (indicator, group)
+                # share x n gives back the number of respondents for whom the indicator is true.
                 assert round(rows.loc[group, "share"] * answered) == true, (indicator, group)
                 assert rows.loc[group, "enough"]
     table, n = trust.indicator_by_group(population(), "Trusts AI output for many tasks", "AIFreq_1")
+    # Groups come in natural order and trust falls from daily to infrequent users.
     assert table["group"].tolist() == trust.FREQUENCY_CHOICES                  # from daily to infrequent
     assert table["share"].is_monotonic_decreasing
     table, _ = trust.indicator_by_group(population(), "Favourable attitude towards AI tools", "experience_band")
@@ -153,6 +169,7 @@ def check_indicators_by_group():
 def check_groups_below_the_minimum():
     """France and weekly users: 69 respondents, the group is kept in the table with enough false."""
     france = common.filter_respondents(population(), "France")
+    # France: weekly users are 69 respondents, under 100, so 'enough' is false but the group stays in the table.
     table, n = trust.indicator_by_group(france, "Trusts AI output for many tasks", "AIFreq_1")
     rows = table.set_index("group")
     assert rows["respondents"].tolist() == [rows.loc["Daily", "respondents"], 69, rows.loc["Monthly or Infrequent", "respondents"]]
@@ -204,6 +221,7 @@ def check_compare_indicators():
 def check_empty_and_tiny_selections():
     """An empty selection and a selection of 30 respondents do not fail: n is 0 or small, shares are
     NaN or None (never 0), and no group is enough."""
+    # An empty table and a 30-row table must never crash or give a 0% share.
     empty, tiny = population().iloc[:0], population().head(30)
     for selection in (empty, tiny):
         ladder, n = trust.trust_ladder(selection)
@@ -230,6 +248,7 @@ def check_empty_and_tiny_selections():
 
 def main():
     """Run every check of this module, print one line each, return how many passed."""
+    # Every function named check_* is run, so a new check is picked up without registering it.
     checks = [value for name, value in globals().items() if name.startswith("check_")]
     for check in checks:
         check()

@@ -73,7 +73,7 @@ def check_policy_by_size_matrix():
 
 def check_check_by_group_reference():
     """Use as-is among AI users who gave their policy: 'Measured in performance' 13.5% on 1,229 respondents."""
-    by_policy = g.check_by_group(population(), "Use as-is", "policy").set_index("group")
+    by_policy = g.check_by_group(population(), "Use as-is", "policy")[0].set_index("group")
     assert by_policy.loc["Measured in performance", "respondents"] == 1229
     assert round(100 * by_policy.loc["Measured in performance", "share"], 1) == 13.5
     assert by_policy.loc["Optional, left to individuals", "respondents"] == 3062
@@ -85,9 +85,9 @@ def check_tables_add_up():
     table, n = g.policies(population())
     assert table["respondents"].sum() == n
     users = g.ai_users(population())
-    groups = g.check_by_group(population(), "Run it locally", "org_size")
+    groups, n_groups = g.check_by_group(population(), "Run it locally", "org_size")
     expected = (users["AIWorkNext"].notna() & users["org_size_group"].notna()).sum()
-    assert groups["respondents"].sum() == expected
+    assert groups["respondents"].sum() == expected == n_groups
     assert ((groups["share"].dropna() >= 0) & (groups["share"].dropna() <= 1)).all()
 
 
@@ -111,7 +111,7 @@ def check_empty_and_tiny_selections():
     assert n < common.MIN_RESPONDENTS
     assert table["share"].isna().all() or table.empty
     assert g.top_mistake_claim_holds(table, n) is False
-    by_group = g.check_by_group(empty, "Use as-is", "policy")
+    by_group, _ = g.check_by_group(empty, "Use as-is", "policy")
     assert not by_group["enough"].any() and by_group["share"].isna().all()
     assert g.policy_by_size(empty)[1] < common.MIN_RESPONDENTS
 

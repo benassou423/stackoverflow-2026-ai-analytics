@@ -95,7 +95,7 @@ with explore:
         st.info("Not drawn: with a filter on the AI policy, comparing across AI policies would only restate the "
                 "filter. Choose organisation size instead.")
     else:
-        groups = g.check_by_group(selection, check, by)
+        groups, n_groups = g.check_by_group(selection, check, by)
         counted = groups[groups["enough"]]
         left_out = int(((~groups["enough"]) & (groups["respondents"] > 0)).sum())
         grouping = "AI policy of their organisation" if by == "policy" else "organisation size"
@@ -107,7 +107,7 @@ with explore:
                           ns=counted["respondents"].tolist())
         ui.population_caption(
             f"AI users who answered the checks question and gave the {grouping}", 2026,
-            int(groups["respondents"].sum()),
+            n_groups,
             note=(f"{left_out} group(s) with fewer than 100 respondents left out and counted in the Data tab"
                   if left_out else ""))
 
@@ -163,12 +163,14 @@ with data_tab:
     else:
         st.dataframe(policy_table, hide_index=True, column_config={
             "policy": "AI policy", "respondents": "Respondents", "share": share_format, "enough": "100 or more"})
-    st.markdown(f"**Check by group** · {check} · AI users who answered the checks question · "
-                f"{by_text}")
     if by == "policy" and policies:
+        st.markdown(f"**Check by group** · {check} · AI users who answered the checks question · {by_text}")
         st.caption("Not drawn: with a filter on the AI policy, this table would only restate the filter.")
     else:
-        st.dataframe(g.check_by_group(selection, check, by), hide_index=True, column_config={
+        group_table, n_groups = g.check_by_group(selection, check, by)
+        st.markdown(f"**Check by group** · {check} · AI users who answered the checks question and gave the "
+                    f"grouping answer · {by_text} · n = {n_groups:,}")
+        st.dataframe(group_table, hide_index=True, column_config={
             "group": "Group", "respondents": "Respondents who gave the grouping answer", "share": share_format,
             "enough": "100 or more"})
     if policies:
