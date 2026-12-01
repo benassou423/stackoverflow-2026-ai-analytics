@@ -14,6 +14,7 @@ PRODUCTION = "Deploying, operating, or troubleshooting production systems"
 COLUMNS = list(usecases.MATRIX)          # current, more, less, no_plan, not_in_workflow
 
 
+# Load the population once for all the checks of this module.
 @cache
 def population():
     return data.load_respondents(2026)
@@ -46,6 +47,7 @@ REFERENCE = {
 }
 
 
+# The selections the reference figures were counted on, built with the filters of the app.
 def selections():
     p = population()
     return {
@@ -301,6 +303,7 @@ def check_task_by_group():
         raise AssertionError("an unknown task must be refused")
 
 
+# Every function whose name starts with check_ is a check; main runs them in order.
 def main():
     """Run every check of this module, print one line each, return how many passed."""
     checks = [value for name, value in globals().items() if name.startswith("check_")]

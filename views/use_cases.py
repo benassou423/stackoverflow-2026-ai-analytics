@@ -44,6 +44,7 @@ def task_bars(shown, title, pair=KEY_PAIR):
     plt.close(fig)
 
 
+# Cached by ui.get_respondents: the survey file is read once for every page and reader.
 respondents = ui.get_respondents(2026)
 
 # ---------------------------------------------------------------- filters (sidebar)
@@ -75,9 +76,11 @@ with st.sidebar:
                "respondents are volunteers who answered an online survey: the shares describe them, not "
                "everyone who works in software.")
 
+# Every view of the page works on this selection: the filters apply everywhere.
 selection = common.filter_respondents(respondents, countries, roles=roles, experience=experience)
 tasks, n_tasks = usecases.task_table(selection)
 figures = usecases.summary(selection)
+# The fixed claim is written only on the default view; other selections get a title built from their figures.
 is_default = countries == common.ALL_COUNTRIES and not roles and not experience
 
 # ---------------------------------------------------------------- header
@@ -102,6 +105,7 @@ if experience:
     scope.append("experience " + ", ".join(e.lower() for e in experience))
 living = f" living in {countries}" if countries != common.ALL_COUNTRIES else ""
 filters_text = " (" + "; ".join(scope) + ")" if scope else ""
+# The population sentence shared by every caption of the page: who, then the filters chosen.
 who = "Respondents in work" + living + " who use an AI tool" + filters_text
 who_tasks = f"{who}, who answered the task question"
 ui.population_caption(who_tasks, 2026, n_tasks, note="source: Stack Overflow Developer Survey 2026")
@@ -146,6 +150,7 @@ with explore:
                           note=note)
 
     st.subheader("Where respondents expect to use AI more")
+    # Outlook: the same task table, ranked by "expect to use AI more".
     growth, top_expected = usecases.outlook(tasks)
     growth_shown = growth.head(task_count)
     growth_title = (f"Respondents most expect to use AI more for\n\"{usecases.TASKS[top_expected]}\""
@@ -169,6 +174,7 @@ with explore:
     by = right.selectbox("Groups", list(usecases.GROUPS), format_func=usecases.GROUPS.get, key=f"group_by_{version}",
                          help="Years of professional experience (WorkExp) or size of the organisation (OrgSize), "
                               "in four bands. Respondents who did not give it are in no group.")
+    # One bar per group; a group under the minimum is hatched by ui.share_bars.
     by_group, n_group = usecases.task_by_group(selection, task, answer, by)
     if by_group.empty:
         st.info(f"Nobody placed \"{usecases.TASKS[task]}\" in the task question with these filters: nothing is drawn.")
@@ -186,6 +192,7 @@ with explore:
 with data_tab:
     # A share under the minimum is blanked here as in the figures; the counts stay.
     st.subheader("Use of AI by task")
+    # Blank the shares of the tasks under the minimum, as in the figures; the counts stay visible.
     shares = {key: tasks[key].where(tasks["enough"]) for key in usecases.MATRIX}
     st.dataframe(tasks[["label", "task", "respondents", "current_n", "no_plan_n"]].assign(**shares), hide_index=True,
                  column_config={"label": "Task", "task": "Survey wording", "respondents": "Respondents who placed the task",
@@ -218,6 +225,7 @@ with data_tab:
 
 # ---------------------------------------------------------------- tab 1: the finding
 with finding:
+    # Below the minimum the run stops here, after the other tabs are drawn.
     ui.require_minimum(n_tasks, "the task question")
 
     c1, c2, c3 = st.columns(3)
@@ -238,7 +246,9 @@ with finding:
                 f"{common.MIN_RESPONDENTS} respondents in this selection: the tasks are not ranked, and the metrics "
                 "show n/a. The tasks under the minimum are hatched in the figure.")
 
+    # The tasks of the key figure: both ends of the ranking, as many as the slider asks.
     shown = usecases.tasks_shown(tasks, task_count)
+    # The figure title names tasks only when the claim holds and those tasks are drawn.
     named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
     figure_title = ("Respondents use AI most for code and rule it out most\nfor emails and production operations"
                     if usecases.claim_holds(figures) and named_drawn else "Current use of AI and refusal, by task")
@@ -253,6 +263,7 @@ with finding:
         task_bars(shown, figure_title)
         ui.population_caption(who_tasks, 2026, n_tasks, note=note)
 
+    # On the world view, repeat the finding for France with the same filters, or say why it cannot be ranked.
     if countries == common.ALL_COUNTRIES:
         france = usecases.summary(common.filter_respondents(respondents, "France", roles=roles, experience=experience))
         if france["n"] >= common.MIN_RESPONDENTS and france["top_used"]:

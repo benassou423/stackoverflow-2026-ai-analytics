@@ -96,11 +96,13 @@ def task_table(respondents: pd.DataFrame):
     `<key>` (NaN when nobody placed the task), and enough (respondents >= MIN_RESPONDENTS; a task with enough
     false must not be drawn). The five shares of a task can add up to more than 1: a task can be in several
     columns. n is the number of respondents who answered the matrix."""
+    # Only the respondents who answered the matrix count: the others were never asked about the tasks.
     answered = answered_matrix(respondents)
     rows = []
     for task, label in TASKS.items():
         flags = {key: common.selected(answered, column, task).reindex(answered.index, fill_value=False)
                  for key, column in MATRIX.items()}
+        # The denominator of the task: the respondents who put it in at least one of the five columns.
         placed = int(pd.concat(flags, axis=1).any(axis=1).sum()) if len(answered) else 0
         row = {"task": task, "label": label, "respondents": placed}
         for key, flag in flags.items():
@@ -108,6 +110,7 @@ def task_table(respondents: pd.DataFrame):
             row[key] = flag.sum() / placed if placed else float("nan")
         rows.append(row)
     table = pd.DataFrame(rows)
+    # A task under the minimum stays in the table, but the views must not draw its shares.
     table["enough"] = table["respondents"] >= common.MIN_RESPONDENTS
     table = table.sort_values("current", ascending=False, na_position="last", kind="stable")
     return table.reset_index(drop=True), len(answered)
@@ -125,6 +128,7 @@ def tasks_shown(table: pd.DataFrame, count: int) -> pd.DataFrame:
     last. Returns the rows of task_table, sorted by current use as the table is."""
     used, ruled_out = _ranked(table, "current"), _ranked(table, "no_plan")
     chosen = []
+    # Alternate the two rankings so that both ends of the list are always drawn.
     for pair in zip(used, ruled_out):
         for task in pair:
             if task not in chosen:
@@ -150,6 +154,7 @@ def summary(respondents: pd.DataFrame) -> dict:
               "top_used": None, "share_top_used": None, "n_top_used": 0,
               "top_ruled_out": None, "share_ruled_out": None, "current_of_ruled_out": None, "n_ruled_out": 0,
               "ruled_out_more": None, "claim_tasks_ruled_out_more": False}
+    # Rank only when every task has enough respondents; otherwise the figures stay None.
     if len(used) == len(TASKS):
         result.update(most_used=used[:CLAIM_TOP_USED], most_ruled_out=ruled_out[:2])
         top = rows.loc[used[0]]
@@ -157,6 +162,7 @@ def summary(respondents: pd.DataFrame) -> dict:
         refused = rows.loc[ruled_out[0]]
         result.update(top_ruled_out=ruled_out[0], share_ruled_out=float(refused["no_plan"]),
                       current_of_ruled_out=float(refused["current"]), n_ruled_out=int(refused["respondents"]))
+        # Count the tasks where refusal beats current use, and test it for the two tasks of the claim.
         result["ruled_out_more"] = int((table["no_plan"] > table["current"]).sum())
         claim_rows = rows.loc[CLAIM_RULED_OUT]
         result["claim_tasks_ruled_out_more"] = bool((claim_rows["no_plan"] > claim_rows["current"]).all())
@@ -187,6 +193,7 @@ def outlook(table: pd.DataFrame):
     more", or None when not all 19 tasks have enough respondents (the same rule as summary: ranking a few tasks
     would present them as the first of all)."""
     columns = ["task", "label", "respondents", "more", "less", "current", "enough"]
+    # Tasks with enough respondents first, most expected to grow first; the tasks under the minimum go last.
     ordered = pd.concat([table[table["enough"]].sort_values("more", ascending=False, kind="stable"),
                          table[~table["enough"]]])
     top = ordered["task"].iloc[0] if table["enough"].all() and len(table) == len(TASKS) else None
@@ -209,6 +216,7 @@ def task_by_group(respondents: pd.DataFrame, task: str, key: str = "current", by
     flags = {name: common.selected(answered, column, task).reindex(answered.index, fill_value=False)
              for name, column in MATRIX.items()}
     placed = pd.concat(flags, axis=1).any(axis=1) if len(answered) else pd.Series(False, index=answered.index)
+    # Respondents who did not place the task become missing, so share_by_group leaves them out of the denominator.
     flag = flags[key].where(placed)            # missing for the respondents who did not place the task
     return common.share_by_group(answered, flag, by), int(placed.sum())
 
@@ -233,6 +241,7 @@ def usefulness_by_activity(respondents: pd.DataFrame):
     number of respondents who answered the usefulness question for at least one activity."""
     rows = []
     for activity, column in IMPACT_COLUMN.items():
+        # "Not applicable" means the respondent does not do the activity: it is left out of the useful share.
         answers = respondents[column].dropna()
         applies = answers[answers != NOT_APPLICABLE]
         useful = int(applies.isin(USEFUL).sum())
