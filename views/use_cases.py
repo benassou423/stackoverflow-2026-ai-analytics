@@ -20,7 +20,7 @@ def task_bars(shown, title, pair=KEY_PAIR):
     (keys of usecases.MATRIX) and their colours, top bar first: by default the key figure, the share who
     currently use AI for the task (grey) next to the share who do not plan to (accent colour). A task with
     fewer than MIN_RESPONDENTS respondents is hatched and says so."""
-    fig, ax = plt.subplots(figsize=(9, 0.75 * len(shown) + 1.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(9, 0.75 * len(shown) + 1.6), layout="constrained", dpi=150)
     for i, row in enumerate(shown.itertuples()):
         if not row.enough or math.isnan(getattr(row, pair[0][0])):
             ax.barh(i, 1, color="none", edgecolor=ui.LIGHT, hatch="///")
@@ -106,7 +106,8 @@ who = "Respondents in work" + living + " who use an AI tool" + filters_text
 who_tasks = f"{who}, who answered the task question"
 ui.population_caption(who_tasks, 2026, n_tasks, note="source: Stack Overflow Developer Survey 2026")
 
-finding, explore, data_tab = st.tabs(["The finding", "Explore", "Data"])
+finding, explore, data_tab = st.tabs([":material/insights: The finding", ":material/search: Explore",
+                                      ":material/table_chart: Data"])
 
 # The tabs are filled in this order because the finding tab can end the run (see ui.require_minimum):
 # the others must already be drawn.
@@ -222,16 +223,16 @@ with finding:
     c1, c2, c3 = st.columns(3)
     top_used = usecases.TASKS[figures["top_used"]] if figures["top_used"] else "n/a"
     top_ruled_out = usecases.TASKS[figures["top_ruled_out"]] if figures["top_ruled_out"] else "n/a"
-    c1.metric(f"Use AI for: {top_used}", ui.percent(figures["share_top_used"], figures["n_top_used"]),
+    c1.metric(f"Use AI for: {top_used}", ui.percent(figures["share_top_used"], figures["n_top_used"]), border=True,
               help=f"The task most often in \"currently use AI for this\": share of the {figures['n_top_used']:,} "
                    "respondents who placed this task in the question.")
     c2.metric(f"Rule it out for: {top_ruled_out}", ui.percent(figures["share_ruled_out"], figures["n_ruled_out"]),
-              help=f"The task most often in \"do not use AI for this and do not plan to\": share of the "
+              border=True, help=f"The task most often in \"do not use AI for this and do not plan to\": share of the "
                    f"{figures['n_ruled_out']:,} respondents who placed this task in the question. "
                    f"{ui.percent(figures['current_of_ruled_out'], figures['n_ruled_out'])} of them use AI for it.")
     c3.metric("Tasks ruled out more than used",
               "n/a" if figures["ruled_out_more"] is None else f"{figures['ruled_out_more']} of {len(usecases.TASKS)}",
-              help="Tasks where more respondents do not plan to use AI than currently use it.")
+              border=True, help="Tasks where more respondents do not plan to use AI than currently use it.")
     ui.population_caption(who_tasks, 2026, n_tasks,
                           note="each share is among the respondents who placed that task in the question")
     if figures["top_used"] is None:
@@ -243,14 +244,15 @@ with finding:
     named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
     figure_title = ("Respondents use AI most for code and rule it out most\nfor emails and production operations"
                     if usecases.claim_holds(figures) and named_drawn else "Current use of AI and refusal, by task")
-    task_bars(shown, figure_title)
     placed = tasks.loc[tasks["task"].isin(shown["task"]), "respondents"]
     note = (f"{len(shown)} of the 19 tasks, taken in turn from the most used and the most ruled out, sorted by current "
             f"use · each task among the respondents who placed it in the question (n from {placed.min():,} to "
             f"{placed.max():,}) · a task can be in several columns of the question")
     if (~shown["enough"]).any():
         note += f" · hatched tasks have fewer than {common.MIN_RESPONDENTS} respondents and are not drawn"
-    ui.population_caption(who_tasks, 2026, n_tasks, note=note)
+    with st.container(border=True):
+        task_bars(shown, figure_title)
+        ui.population_caption(who_tasks, 2026, n_tasks, note=note)
 
     if countries == common.ALL_COUNTRIES:
         france = usecases.summary(common.filter_respondents(respondents, "France", roles=roles, experience=experience))
