@@ -115,12 +115,16 @@ with explore:
         st.info("Not drawn: with a filter on the AI policy, this view would only restate the filter.")
     else:
         size_table, n_both = g.policy_by_size(selection)
-        st.dataframe(size_table, hide_index=True, column_config={
-            "policy": "AI policy of the organisation", "org_size": "Organisation size",
-            "respondents": "Respondents in this size", "share": st.column_config.NumberColumn(
-                "Share of this size", format="percent"), "enough": "100 or more"})
+        # One row per policy, one column per size, the n of each size in its header: the sizes can be compared
+        # at a glance. ui.percent writes "n/a" under 100 respondents, as everywhere else.
+        matrix, sizes = g.policy_by_size_matrix(size_table)
+        shown = matrix.astype(object)
+        for size in matrix.columns:
+            shown[size] = [ui.percent(share, sizes[size]) for share in matrix[size]]
+        shown.columns = [f"{size} (n = {int(sizes[size]):,})" for size in matrix.columns]
+        st.dataframe(shown.rename_axis("AI policy of the organisation"))
         ui.population_caption("Respondents in work who answered the AI policy question and gave their organisation size",
-                              2026, n_both, note="a share is shown only on 100 respondents or more in its size")
+                              2026, n_both, note="each column adds up to 100% of its size · n/a under 100 respondents")
 
     criteria, n_criteria = g.adoption_criteria(selection)
     st.subheader("Criteria that matter most to adopt an AI tool")
