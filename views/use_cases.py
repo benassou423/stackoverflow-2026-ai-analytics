@@ -11,18 +11,24 @@ CLAIM = ("AI is used first to write, debug and test code; communication and prod
          "respondents rule it out")
 
 
-def task_bars(shown, title):
-    """The key figure: for each task, the share who currently use AI for it (grey) next to the share who do
-    not plan to (accent colour), drawn in the style of ui.share_bars. A task with fewer than MIN_RESPONDENTS
-    respondents is hatched and says so."""
+KEY_PAIR = (("current", ui.GREY), ("no_plan", ui.ACCENT))       # the key figure: use against refusal
+OUTLOOK_PAIR = (("more", ui.ACCENT), ("less", ui.GREY))          # the outlook: expect more against expect less
+
+
+def task_bars(shown, title, pair=KEY_PAIR):
+    """Two bars per task, drawn in the style of ui.share_bars. pair gives the two columns of the task matrix
+    (keys of usecases.MATRIX) and their colours, top bar first: by default the key figure, the share who
+    currently use AI for the task (grey) next to the share who do not plan to (accent colour). A task with
+    fewer than MIN_RESPONDENTS respondents is hatched and says so."""
     fig, ax = plt.subplots(figsize=(9, 0.75 * len(shown) + 1.6), layout="constrained")
     for i, row in enumerate(shown.itertuples()):
-        if not row.enough or math.isnan(row.current):
+        if not row.enough or math.isnan(getattr(row, pair[0][0])):
             ax.barh(i, 1, color="none", edgecolor=ui.LIGHT, hatch="///")
             ax.text(0.5, i, f"too few respondents (n = {row.respondents:,})", ha="center", va="center",
                     fontsize=9, color="grey")
             continue
-        for offset, share, colour in ((-0.2, row.current, ui.GREY), (0.2, row.no_plan, ui.ACCENT)):
+        for offset, (key, colour) in zip((-0.2, 0.2), pair):
+            share = getattr(row, key)
             ax.barh(i + offset, share, height=0.38, color=colour)
             ax.text(share + 0.01, i + offset, f"{share:.0%}", va="center", fontsize=9)
     ax.set_yticks(range(len(shown)), shown["label"].tolist())
@@ -30,8 +36,7 @@ def task_bars(shown, title):
     ax.set_xlim(0, 1)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("Share of the respondents who placed the task in the question")
-    ax.legend(handles=[Patch(color=ui.GREY, label=usecases.MATRIX_LABEL["current"]),
-                       Patch(color=ui.ACCENT, label=usecases.MATRIX_LABEL["no_plan"])],
+    ax.legend(handles=[Patch(color=colour, label=usecases.MATRIX_LABEL[key]) for key, colour in pair],
               loc="lower right", frameon=False, fontsize=9)
     ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
@@ -58,7 +63,8 @@ with st.sidebar:
         "Number of tasks shown", min_value=4, max_value=len(usecases.TASKS), value=10, step=1,
         key=f"tasks_{version}",
         help="How many of the 19 tasks the key figure draws, taken in turn from the most used and the most "
-             "ruled out, so that both ends of the ranking are visible. 19 shows every task.")
+             "ruled out, so that both ends of the ranking are visible, and how many the outlook of the Explore tab "
+             "draws, the tasks most expected to grow first. 19 shows every task.")
     ui.reset_button()
 
     st.subheader("About this axis")
@@ -137,6 +143,20 @@ with explore:
         note += f" · hatched, fewer than {common.MIN_RESPONDENTS} respondents: " + ", ".join(left_out["activity"])
     ui.population_caption(f"{who}, who answered the usefulness question for at least one activity", 2026, n_any,
                           note=note)
+
+    st.subheader("Where respondents expect to use AI more")
+    growth, top_expected = usecases.outlook(tasks)
+    growth_shown = growth.head(task_count)
+    growth_title = (f"Respondents most expect to use AI more for\n\"{usecases.TASKS[top_expected]}\""
+                    if top_expected else "Expect to use AI more or less, by task")
+    task_bars(growth_shown, growth_title, pair=OUTLOOK_PAIR)
+    placed = growth_shown["respondents"]
+    note = (f"the {len(growth_shown)} tasks most often in \"expect to use AI more\" (number set by the filter of tasks "
+            f"shown) · each task among the respondents who placed it in the question (n from {placed.min():,} to "
+            f"{placed.max():,}) · a respondent can both use AI for a task and expect to use it more")
+    if (~growth_shown["enough"]).any():
+        note += f" · hatched tasks have fewer than {common.MIN_RESPONDENTS} respondents and are not drawn"
+    ui.population_caption(who_tasks, 2026, n_tasks, note=note)
 
 # ---------------------------------------------------------------- tab 3: data
 with data_tab:
