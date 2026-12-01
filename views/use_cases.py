@@ -263,7 +263,10 @@ with finding:
                     f"n = {france['n_top_used']:,}) and the most ruled out is \"{usecases.TASKS[france['top_ruled_out']]}\" "
                     f"({ui.percent(france['share_ruled_out'], france['n_ruled_out'])} do not plan to use AI for it, "
                     f"{ui.percent(france['current_of_ruled_out'], france['n_ruled_out'])} use it, n = {france['n_ruled_out']:,}). "
-                    "This sample supports the ranking of tasks, but too few respondents for most roles.")
+                    + ("With these filters, the French sample still supports the ranking of tasks."
+                       if roles or experience else
+                       "This sample supports the ranking of tasks, but France combined with a role or an experience "
+                       "band mostly falls under 100 respondents."))
         else:
             st.info(f"Too few respondents living in France answered the task question with these filters "
                     f"({france['n']:,}; only {france['tasks_enough']} of the {len(usecases.TASKS)} tasks were placed by at "
