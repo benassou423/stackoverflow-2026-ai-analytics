@@ -62,10 +62,10 @@ def two_series_bars(names, first, second, labels, title, colours, xlabel):
 
 # Figure with one series: the share of a tool's users who want to keep it (Explore tab).
 # Only the first bar (the one the title names) is red: colour is kept for what carries the message.
-def keep_bars(names, shares, users, title):
-    """Horizontal bars of the share of each tool's users who want to use it next, highest first, shown
-    with st.pyplot. users: the number of respondents who used each tool, written after the value. Only the
-    first bar, the one the title names, is in the accent colour."""
+def keep_bars(names, shares, users, title, xlabel):
+    """Horizontal bars of one share per tool, highest first, shown with st.pyplot. users: the number of
+    respondents who used each tool, written after the value. xlabel says what the share is among. Only
+    the first bar, the one the title names, is in the accent colour."""
     fig, ax = plt.subplots(figsize=(9, 0.4 * len(names) + 1.3), layout="constrained")
     for i, (share, n) in enumerate(zip(shares, users)):
         # Red for the first (best) bar, grey for the others; write the share and the number of users (n).
@@ -75,8 +75,8 @@ def keep_bars(names, shares, users, title):
     ax.set_ylim(len(names) - 0.5, -0.5)
     ax.set_xlim(0, 1.3)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1], ["0%", "25%", "50%", "75%", "100%"])
-    # The axis says what the share is among: the tool's users, not all respondents.
-    ax.set_xlabel("Share of the tool's users (used it in the past year) who also want to use it next")
+    # The axis says what the share is among (the tool's users, or all the respondents who answered).
+    ax.set_xlabel(xlabel)
     ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
     st.pyplot(fig)
@@ -170,21 +170,43 @@ finding, explore, compare, data_tab = st.tabs(["The finding", "Explore", "Compar
 # ===== EXPLORE TAB: among the users of a tool, which share wants to keep it? =====
 with explore:
     st.subheader(f"Which {noun}s keep their users")
-    # keep_table keeps the tools with at least 100 users, sorted by decreasing share,
+    # The reader chooses what the tools are ranked by. Default (index=0): the share of users who want to keep it.
+    measure = st.selectbox("Rank the tools by", list(tools.EXPLORE_MEASURES), index=0, key=f"measure_{version}",
+                           help="Users who want to keep it: among the respondents who used the tool, the share who "
+                                "also want to use it next (the survey's own \"admired\"). Used in the past year "
+                                "and Want to use next: among all the respondents who answered the question. In "
+                                "every case only the tools with at least 100 users are drawn.")
+    share_column = tools.EXPLORE_MEASURES[measure]
+    # keep_table keeps the tools with at least 100 users, sorted by decreasing share of the measure chosen,
     # and counts (left_out) those it drops because they have fewer than 100 users.
-    kept, left_out = tools.keep_table(table)
+    kept, left_out = tools.keep_table(table, share_column)
     # No tool has enough users: say it instead of drawing a misleading figure.
     if kept.empty:
         st.info(f"No {noun} has at least {common.MIN_RESPONDENTS} users among the respondents who answered the "
                 f"{question} with these filters: nothing is drawn. Widen the filters or reset them.")
-    else:
+    elif share_column == "keep_share":
+        # The share is among the tool's users: its base is the number of users of the leading tool.
         keep_bars(kept["tool"].tolist(), kept["keep_share"].tolist(), kept["used_users"].tolist(),
                   f"Share of each {noun}'s users who want to use it next: {kept.loc[0, 'tool']} leads with "
-                  f"{ui.percent(kept.loc[0, 'keep_share'], kept.loc[0, 'used_users'], 0)}")
-    # The caption recalls the definition of "admired" (used AND wanted) and how many tools were left out.
-    ui.population_caption(f"{who_answered}; each bar counts only the respondents who used its tool", 2026, n,
-                          note="the survey's own \"admired\": used in the past year AND wanted next · "
-                               f"{left_out} {noun}s with fewer than {common.MIN_RESPONDENTS} users are left out")
+                  f"{ui.percent(kept.loc[0, 'keep_share'], kept.loc[0, 'used_users'], 0)}",
+                  "Share of the tool's users (used it in the past year) who also want to use it next")
+    else:
+        # Used / wanted: the share is among all the respondents who answered the question (base n).
+        what = "used it in the past year" if share_column == "used_share" else "want to use it next"
+        keep_bars(kept["tool"].tolist(), kept[share_column].tolist(), kept["used_users"].tolist(),
+                  f"Share of respondents who {what}, by {noun}: {kept.loc[0, 'tool']} leads with "
+                  f"{ui.percent(kept.loc[0, share_column], n, 0)}",
+                  "Share of respondents who answered the question")
+    # The caption recalls the definition of the measure and how many tools were left out.
+    if share_column == "keep_share":
+        ui.population_caption(f"{who_answered}; each bar counts only the respondents who used its tool", 2026, n,
+                              note="the survey's own \"admired\": used in the past year AND wanted next · "
+                                   f"{left_out} {noun}s with fewer than {common.MIN_RESPONDENTS} users are left out")
+    else:
+        ui.population_caption(who_answered, 2026, n,
+                              note="each share is among these respondents; only the tools with at least "
+                                   f"{common.MIN_RESPONDENTS} users are drawn · "
+                                   f"{left_out} {noun}s with fewer than {common.MIN_RESPONDENTS} users are left out")
 
 # ---------------------------------------------------------------- tab 3: compare with 2025
 # ===== COMPARE WITH 2025 TAB (model vendors only) =====
