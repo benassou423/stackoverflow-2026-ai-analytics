@@ -20,7 +20,7 @@ def task_bars(shown, title, pair=KEY_PAIR):
     (keys of usecases.MATRIX) and their colours, top bar first: by default the key figure, the share who
     currently use AI for the task (grey) next to the share who do not plan to (accent colour). A task with
     fewer than MIN_RESPONDENTS respondents is hatched and says so."""
-    fig, ax = plt.subplots(figsize=(9, 0.75 * len(shown) + 1.6), layout="constrained", dpi=150)
+    fig, ax = plt.subplots(figsize=(9, 0.42 * len(shown) + 1.3), layout="constrained", dpi=150)
     for i, row in enumerate(shown.itertuples()):
         if not row.enough or math.isnan(getattr(row, pair[0][0])):
             ax.barh(i, 1, color="none", edgecolor=ui.LIGHT, hatch="///")
@@ -40,7 +40,7 @@ def task_bars(shown, title, pair=KEY_PAIR):
               loc="lower right", frameon=False, fontsize=9)
     ax.set_title(title, loc="left", fontsize=13, fontweight="bold")
     ax.spines[["top", "right"]].set_visible(False)
-    st.pyplot(fig)
+    st.pyplot(fig, width=900)          # a fixed width, so the figure does not grow with a wide screen
     plt.close(fig)
 
 
@@ -143,9 +143,10 @@ with explore:
                                   note="\"Not applicable\" is one of the answers, shown as the last bar"
                                   if question == "usefulness" else "one answer each")
 
-    ui.share_bars(by_activity["activity"].tolist(), by_activity["share"].tolist(),
-                  "Share who found AI useful or very useful, by activity", highlight=[activity],
-                  ns=by_activity["respondents"].tolist())
+    with st.columns([2, 1])[0]:          # keep the shared chart at a readable width on a wide screen
+        ui.share_bars(by_activity["activity"].tolist(), by_activity["share"].tolist(),
+                      "Share who found AI useful or very useful, by activity", highlight=[activity],
+                      ns=by_activity["respondents"].tolist())
     left_out = by_activity[~by_activity["enough"]]
     note = ("each bar is among the respondents for whom the activity applies: \"Not applicable\" is left out of its "
             "denominator, its n is written beside it")
@@ -184,9 +185,10 @@ with explore:
     if by_group.empty:
         st.info(f"Nobody placed \"{usecases.TASKS[task]}\" in the task question with these filters: nothing is drawn.")
     else:
-        ui.share_bars(by_group["group"].tolist(), by_group["share"].tolist(),
-                      f"{usecases.MATRIX_LABEL[answer]}: \"{usecases.TASKS[task]}\",\nby {usecases.GROUPS[by].lower()}",
-                      ns=by_group["respondents"].tolist())
+        with st.columns([2, 1])[0]:      # same readable width as the other charts of the tab
+            ui.share_bars(by_group["group"].tolist(), by_group["share"].tolist(),
+                          f"{usecases.MATRIX_LABEL[answer]}: \"{usecases.TASKS[task]}\",\nby {usecases.GROUPS[by].lower()}",
+                          ns=by_group["respondents"].tolist())
     note = (f"each group among the respondents who placed \"{usecases.TASKS[task]}\" in the question, n beside each bar "
             "· the other filters of the page apply")
     if (~by_group["enough"]).any():
