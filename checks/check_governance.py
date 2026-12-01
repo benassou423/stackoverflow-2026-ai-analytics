@@ -58,6 +58,19 @@ def check_policy_by_size_reference():
     assert ((per_size - 1).abs() < 1e-9).all()
 
 
+def check_policy_by_size_matrix():
+    """The matrix of policy by size has the same shares as the long table, in the order of the scales."""
+    table, n = g.policy_by_size(population())
+    matrix, sizes = g.policy_by_size_matrix(table)
+    assert matrix.shape == (7, 4)
+    assert list(matrix.index) == list(g.POLICY_LABELS.values()) and list(matrix.columns) == list(common.ORG_SIZE_GROUPS)
+    assert sizes.sum() == n and sizes["Fewer than 20"] == 3150
+    assert round(100 * matrix.loc["Measured in performance", "Fewer than 20"], 1) == round(100 * 116 / 3150, 1)
+    assert ((matrix.sum() - 1).abs() < 1e-9).all()       # each size group adds up to 100%
+    empty_matrix, empty_sizes = g.policy_by_size_matrix(g.policy_by_size(population().iloc[0:0])[0])
+    assert empty_matrix.isna().all().all() and (empty_sizes == 0).all()   # nobody answered: no share, never 0
+
+
 def check_check_by_group_reference():
     """Use as-is among AI users who gave their policy: 'Measured in performance' 13.5% on 1,229 respondents."""
     by_policy = g.check_by_group(population(), "Use as-is", "policy").set_index("group")

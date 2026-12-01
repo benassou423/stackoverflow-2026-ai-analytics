@@ -108,19 +108,24 @@ with explore:
         ui.population_caption(
             f"AI users who answered the checks question and gave the {grouping}", 2026,
             int(groups["respondents"].sum()),
-            note=f"{left_out} group(s) with fewer than 100 respondents left out and counted in the Data tab")
+            note=(f"{left_out} group(s) with fewer than 100 respondents left out and counted in the Data tab"
+                  if left_out else ""))
 
     st.subheader("How organisations frame AI use, by organisation size")
     if policies:
         st.info("Not drawn: with a filter on the AI policy, this view would only restate the filter.")
     else:
         size_table, n_both = g.policy_by_size(selection)
-        st.dataframe(size_table, hide_index=True, column_config={
-            "policy": "AI policy of the organisation", "org_size": "Organisation size",
-            "respondents": "Respondents in this size", "share": st.column_config.NumberColumn(
-                "Share of this size", format="percent"), "enough": "100 or more"})
+        # One row per policy, one column per size, the n of each size in its header: the sizes can be compared
+        # at a glance. ui.percent writes "n/a" under 100 respondents, as everywhere else.
+        matrix, sizes = g.policy_by_size_matrix(size_table)
+        shown = matrix.astype(object)
+        for size in matrix.columns:
+            shown[size] = [ui.percent(share, sizes[size]) for share in matrix[size]]
+        shown.columns = [f"{size} (n = {int(sizes[size]):,})" for size in matrix.columns]
+        st.dataframe(shown.rename_axis("AI policy of the organisation"))
         ui.population_caption("Respondents in work who answered the AI policy question and gave their organisation size",
-                              2026, n_both, note="a share is shown only on 100 respondents or more in its size")
+                              2026, n_both, note="each column adds up to 100% of its size · n/a under 100 respondents")
 
     criteria, n_criteria = g.adoption_criteria(selection)
     st.subheader("Criteria that matter most to adopt an AI tool")
@@ -166,6 +171,16 @@ with data_tab:
         st.dataframe(g.check_by_group(selection, check, by), hide_index=True, column_config={
             "group": "Group", "respondents": "Respondents who gave the grouping answer", "share": share_format,
             "enough": "100 or more"})
+    if policies:
+        st.markdown("**AI policy by organisation size**")
+        st.caption("Not shown: with a filter on the AI policy, this table would only restate the filter.")
+    else:
+        size_data, n_size = g.policy_by_size(selection)
+        st.markdown(f"**AI policy by organisation size** · respondents in work who answered both questions · "
+                    f"n = {n_size:,}")
+        st.dataframe(size_data, hide_index=True, column_config={
+            "policy": "AI policy", "org_size": "Organisation size", "respondents": "Respondents of this size",
+            "share": share_format, "enough": "100 or more"})
     adoption_table, _ = g.adoption_criteria(selection)
     st.markdown(f"**Criteria to adopt an AI tool** · respondents in work · n = {n_criteria:,}")
     st.dataframe(adoption_table, hide_index=True, column_config={
@@ -198,3 +213,17 @@ with finding:
                       highlight=[top], ns=[n_users] * len(mistakes_table))
     ui.population_caption("AI users who answered the AI mistakes question", 2026, n_users,
                           note="several answers: the shares add up to more than 100%")
+
+    # The sponsor is French: the same findings for France, as on the main dashboard, only when they rest on
+    # enough respondents. The other filters of the page are kept.
+    if countries == common.ALL_COUNTRIES:
+        france = g.filter_selection(respondents, "France", org_sizes, experience, policies)
+        france_mistakes, n_france = g.mistakes(france)
+        france_checks, n_france_checks = g.checks(france)
+        if n_france >= common.MIN_RESPONDENTS:
+            st.info(
+                f"**And in France?** Among the {n_france:,} AI users in work living in France{filters_text} who "
+                f"answered the AI mistakes question, "
+                f"{ui.percent(g.share_of(france_mistakes, g.PLAUSIBLE_WRONG), n_france)} name plausible but wrong "
+                f"code. Among the {n_france_checks:,} who answered the checks question, "
+                f"{ui.percent(g.share_of(france_checks, 'Use as-is'), n_france_checks)} use the answer as-is.")
