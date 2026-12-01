@@ -265,6 +265,42 @@ def check_outlook():
     assert usecases.outlook(usecases.task_table(population().iloc[:0])[0])[1] is None
 
 
+TESTS = "Writing or improving tests"
+
+# Reference, counted from the raw CSV: {(task, column, group): {group: (placed the task, in the column)}}.
+BY_GROUP_REFERENCE = {
+    (TESTS, "current", "experience_band"): {"Under 5 years": (1383, 716), "5 to 9 years": (1918, 1162),
+                                            "10 to 19 years": (3516, 2253), "20 years or more": (3370, 2023)},
+    (EMAILS, "current", "experience_band"): {"Under 5 years": (1347, 344), "5 to 9 years": (1856, 441),
+                                             "10 to 19 years": (3406, 804), "20 years or more": (3248, 691)},
+    (EMAILS, "no_plan", "org_size_group"): {"Fewer than 20": (2361, 1017), "20 to 499": (3524, 1752),
+                                            "500 to 4,999": (1861, 889), "5,000 or more": (2025, 944)},
+}
+
+
+def check_task_by_group():
+    """One task across groups against the raw file: tests and emails by experience, the refusal of emails by
+    organisation size; groups in their natural order, the same denominator as the task table, no failure on an
+    empty or tiny selection, an unknown task refused."""
+    for (task, key, by), references in BY_GROUP_REFERENCE.items():
+        table, n = usecases.task_by_group(population(), task, key, by)
+        assert table["group"].tolist() == list(references) and table["enough"].all()
+        for group, (placed, count) in references.items():
+            row = table.set_index("group").loc[group]
+            assert row["respondents"] == placed and math.isclose(row["share"], count / placed)
+        assert n == usecases.task_table(population())[0].set_index("task").loc[task, "respondents"]
+    table, n = usecases.task_by_group(population().iloc[:0], TESTS)
+    assert n == 0 and table.empty
+    table, n = usecases.task_by_group(population().head(30), TESTS)
+    assert n <= 30 and not table["enough"].any()
+    try:
+        usecases.task_by_group(population(), "Generating code")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown task must be refused")
+
+
 def main():
     """Run every check of this module, print one line each, return how many passed."""
     checks = [value for name, value in globals().items() if name.startswith("check_")]
