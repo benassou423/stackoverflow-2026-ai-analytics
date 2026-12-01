@@ -130,7 +130,7 @@ with explore:
     who_kind = who + f", who use \"{kind}\""
     frequency, n_frequency = adoption.frequency_of_kind(selection, kind)
     if n_frequency < common.MIN_RESPONDENTS:
-        st.info(f"Only {n_frequency:,} respondents answered how often they use this kind of tool with these "
+        st.info(f"Only {n_frequency:,} respondent{'' if n_frequency == 1 else 's'} answered how often they use this kind of tool with these "
                 "filters: nothing is drawn.")
     else:
         ui.share_bars(frequency["answer"].tolist(), frequency["share"].tolist(),
@@ -141,7 +141,7 @@ with explore:
     st.subheader("How much of the workday, for daily users")
     workday, n_workday = adoption.workday_of_daily_users(selection, kind)
     if n_workday < common.MIN_RESPONDENTS:
-        st.info(f"Only {n_workday:,} respondents who use this kind of tool daily answered how much of their workday "
+        st.info(f"Only {n_workday:,} respondent{' who uses' if n_workday == 1 else 's who use'} this kind of tool daily answered how much of their workday "
                 "they use AI tools with these filters: nothing is drawn.")
     else:
         ui.share_bars(workday["answer"].tolist(), workday["share"].tolist(),
@@ -296,5 +296,5 @@ with finding:
                     f"automated workflows and {ui.percent(fr[adoption.KINDS[3]], france['n'])} internal company tools; "
                     f"{ui.percent(france['share_several'], france['n'])} use two or more kinds of tool.")
         else:
-            st.info(f"Only {france['n']:,} respondents living in France answered the AI tools question with these "
+            st.info(f"Only {france['n']:,} respondent{'' if france['n'] == 1 else 's'} living in France answered the AI tools question with these "
                     "filters: no figure is given for France.")
