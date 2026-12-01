@@ -193,6 +193,26 @@ def outlook(table: pd.DataFrame):
     return ordered[columns].reset_index(drop=True), top
 
 
+# The groups a task can be compared across: derived column of data.load_respondents -> name for the reader.
+GROUPS = {"experience_band": "Years of professional experience", "org_size_group": "Organisation size"}
+
+
+def task_by_group(respondents: pd.DataFrame, task: str, key: str = "current", by: str = "experience_band"):
+    """One task of TASKS across the groups of `by` (a key of GROUPS): for each group, the share of the
+    respondents who placed the task that put it in the column `key` of MATRIX ("current" by default).
+    The denominator is the same as in task_table: the respondents who placed the task. Returns (table, n):
+    the table of common.share_by_group (group, respondents, share, enough), groups in their natural order;
+    n is the number of respondents who placed the task, those with no group included."""
+    if task not in TASKS or key not in MATRIX or by not in GROUPS:
+        raise ValueError(f"unknown task, column or group: {task!r}, {key!r}, {by!r}")
+    answered = answered_matrix(respondents)
+    flags = {name: common.selected(answered, column, task).reindex(answered.index, fill_value=False)
+             for name, column in MATRIX.items()}
+    placed = pd.concat(flags, axis=1).any(axis=1) if len(answered) else pd.Series(False, index=answered.index)
+    flag = flags[key].where(placed)            # missing for the respondents who did not place the task
+    return common.share_by_group(answered, flag, by), int(placed.sum())
+
+
 def activity_answers(respondents: pd.DataFrame, activity: str, question: str):
     """The distribution of answers for one activity of ACTIVITIES. question is "usefulness" (AIImpact_*,
     "Not applicable" included as the last row) or "satisfaction" (AISat_*). Returns (table, n) as
