@@ -63,6 +63,25 @@ Satisfaction "greatly" or "somewhat improved", all countries: debugging/refactor
 documentation 61.5% (n = 10,154), implementation 60.3% (n = 10,254, but also the most "decreased", 20.2%),
 communication 32.2% (n = 10,064). The page shows these as distributions, not as a separate claim.
 
+## The outlook: where respondents expect to use AI more
+
+The "expect to use AI more" column of the task matrix says where the use is heading, and it does not follow
+today's ranking. Share of the respondents who placed the task, all countries:
+
+| Task | Expect to use AI more | Expect to use it less | Currently use AI |
+| --- | --- | --- | --- |
+| Security issues | **39.0%** (n = 10,021) | 5.9% | 35.5% |
+| Data, logs, metrics | **38.5%** (n = 9,984) | 5.4% | 42.4% |
+| Internal knowledge search | **37.1%** (n = 10,034) | 5.4% | 50.2% |
+| Code, familiar area | 31.4% (n = 10,415) | 6.8% | 71.6% |
+| Emails, messages | 21.2% (n = 9,915) | 7.9% | 23.2% |
+
+Security issues come first in France too (42.2%, n = 339). "Expect less" stays between 4.5% and 10.8% for every
+task. For the sponsor, the next wave after code generation is security, data and internal knowledge: on security
+issues, more respondents expect to use AI more than use it today. The outlook is descriptive: the page names its first task only
+when all 19 tasks have at least 100 respondents (`usecases.outlook`), the rule of the ranking of the finding.
+Exploration: `notebooks/04_explore_use_cases.ipynb`, section 7.
+
 ## Who was asked, and the denominator of each share
 
 Cross-tabulated against `AISelect` (12,279 respondents in work use at least one AI tool, 1,880 answered that
@@ -117,6 +136,17 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
 - **Explore.** The reader chooses one of the seven activities (default Design): the distribution of the
   usefulness answers and of the satisfaction answers, each with its n, then the useful share for the seven
   activities side by side, the chosen one in the accent colour. An activity under 100 respondents is not drawn.
+  Then the outlook: the tasks most often in "expect to use AI more" (accent colour) next to "expect to use it
+  less" (grey), as many as the filter of tasks shown, the most expected first. A task under 100 respondents is
+  hatched and comes last.
+  Last, one task across groups: the reader chooses a task (default tests), an answer of the question (default
+  "currently use AI for it") and the groups (years of experience or organisation size); one bar per group, each
+  among the respondents of that group who placed the task, its n beside it (`usecases.task_by_group`). The other
+  filters of the page still apply. It answers "and for our juniors?" or "and in companies of our size?" without
+  a new filter: the use of AI for tests rises from 51.8% under 5 years (n = 1,383) to 64.1% at 10 to 19 years
+  (n = 3,516), while the use for emails stays between 21.3% and 25.5%; the refusal of emails is 43.1% in
+  organisations of fewer than 20 people (n = 2,361) and 49.7% from 20 to 499 (n = 3,524). Exploration:
+  `notebooks/04_explore_use_cases.ipynb`, section 8.
 - **Data.** The table behind every figure with its n: the 19 tasks (short label and survey wording, counts and
   the five shares), the two distributions of the chosen activity, and the useful share by activity. A share
   resting on fewer than 100 respondents is left blank as in the figures; the counts stay.
@@ -128,8 +158,9 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
   so in the About block and the Data tab.
 - Any share on fewer than 100 respondents: tasks are hatched, activities are not drawn, metrics show "n/a",
   the page stops.
-- The "expect more" and "expect less" columns in the key figure: they are in the Data tab. The figure keeps the
-  two answers that carry the question of the axis, use and refusal.
+- The "expect more" and "expect less" columns in the key figure: they have their own figure, the outlook of the
+  Explore tab, and their shares are in the Data tab. The key figure keeps the two answers that carry the question
+  of the axis, use and refusal.
 - A share of all developers: the respondents are volunteers who answered an online survey.
 - Roles held by fewer than 100 respondents in work (for example database administrators, 84) are not offered.
   An offered role can still have fewer than 100 who answered the task question (system administrators: 233 in
@@ -137,9 +168,11 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
 
 ## What was checked
 
-- `uv run python -m checks`: the core checks and 12 checks of this axis. The reference figures (counts of three
+- `uv run python -m checks`: the core checks and 14 checks of this axis. The reference figures (counts of three
   tasks in the five columns for all countries, France, back-end developers, 20 years or more, France and
-  full-stack developers, back-end developers or engineering managers; usefulness counts of the seven activities
+  full-stack developers, back-end developers or engineering managers; the expect more and expect less counts of
+  security issues, data and logs, and internal knowledge for all countries and France; tests and emails by
+  experience and the refusal of emails by organisation size; usefulness counts of the seven activities
   for all countries and France; two distributions of usefulness and three of satisfaction; who was asked; the
   number of respondents with a task in two columns) were counted from the raw CSV in a separate script that
   does not call the app code. They also check that tables add up, that the role filter behaves like a filter
