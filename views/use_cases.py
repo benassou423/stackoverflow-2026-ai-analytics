@@ -233,8 +233,6 @@ with finding:
     c3.metric("Tasks ruled out more than used",
               "n/a" if figures["ruled_out_more"] is None else f"{figures['ruled_out_more']} of {len(usecases.TASKS)}",
               border=True, help="Tasks where more respondents do not plan to use AI than currently use it.")
-    ui.population_caption(who_tasks, 2026, n_tasks,
-                          note="each share is among the respondents who placed that task in the question")
     if figures["top_used"] is None:
         st.info(f"Only {figures['tasks_enough']} of the {len(usecases.TASKS)} tasks were placed by at least "
                 f"{common.MIN_RESPONDENTS} respondents in this selection: the tasks are not ranked, and the metrics "
@@ -247,7 +245,8 @@ with finding:
     placed = tasks.loc[tasks["task"].isin(shown["task"]), "respondents"]
     note = (f"{len(shown)} of the 19 tasks, taken in turn from the most used and the most ruled out, sorted by current "
             f"use · each task among the respondents who placed it in the question (n from {placed.min():,} to "
-            f"{placed.max():,}) · a task can be in several columns of the question")
+            f"{placed.max():,}) · a task can be in several columns of the question · the three metrics above rest on "
+            "the same respondents")
     if (~shown["enough"]).any():
         note += f" · hatched tasks have fewer than {common.MIN_RESPONDENTS} respondents and are not drawn"
     with st.container(border=True):
