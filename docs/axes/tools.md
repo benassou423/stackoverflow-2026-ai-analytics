@@ -98,8 +98,11 @@ The experience filter of the other axes is not offered: the 2025 table of the co
   key figure: the most used tools with the share who used each in the past year (grey) next to the share who want
   it next (accent), a title that states the finding. A box gives the leaders for France.
   The tab stops the run below 100 respondents, after the others are drawn.
-- **Explore.** For each tool with at least 100 users in the selection, the share of its users who want to keep it,
-  sorted. Tools under 100 users are counted in the caption. The axis of the figure says what the share is among.
+- **Explore.** For each tool with at least 100 users in the selection, a share sorted from the highest. The reader
+  chooses what the tools are ranked by (selector "Rank the tools by", default "Users who want to keep it"): the share
+  of its users who want to keep it, the share of respondents who used it in the past year, or the share who want to
+  use it next. Tools under 100 users are counted in the caption, whatever the measure. The axis of the figure and
+  the title say what the share is among (the tool's users for "keep", all the respondents who answered otherwise).
 - **Compare with 2025** (toggle, off by default, model vendors only). The share of respondents who used each vendor
   present in both years, in 2025 and 2026, with the population rule above and the limits. The 2025 file is read
   only when the toggle is on. With the family coding assistants the tab explains why nothing is drawn.
@@ -119,7 +122,7 @@ The experience filter of the other axes is not offered: the 2025 table of the co
 
 ## What was checked
 
-- `uv run python -m checks`: the core checks and 12 checks of this axis. The reference figures (counts of used,
+- `uv run python -m checks`: the core checks and 13 checks of this axis. The reference figures (counts of used,
   wanted and kept respondents of seven assistants and seven vendors for all countries, France and 5,000 or more
   employees; who answered each question; the comparison of eleven vendors for all countries, France and 5,000 or
   more) were counted from the raw CSV in a separate script that does not call the app code. They also check that
@@ -127,7 +130,7 @@ The experience filter of the other axes is not offered: the 2025 table of the co
   Pro"), the rule of the claim, the 2025 population rule, and that an empty selection and one of 95 respondents do
   not fail.
 - `streamlit.testing.v1.AppTest` (throwaway script): the default view (title, metrics, captions against the
-  reference), Countries = France, each family, organisation size 5,000 or more, the slider at 3 and 20, a selection
+  reference), Countries = France, each family, each ranking of the Explore tab, organisation size 5,000 or more, the slider at 3 and 20, a selection
   of 95 respondents (warning, no figure, no exception), the reset button, and the 2025 toggle (all countries, France,
   France with fewer than 20 employees, coding assistants).
 - The real server: the three tabs looked at in a browser, no error or warning from the code in the log.
