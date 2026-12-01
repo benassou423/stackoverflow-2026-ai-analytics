@@ -108,7 +108,8 @@ with explore:
         ui.population_caption(
             f"AI users who answered the checks question and gave the {grouping}", 2026,
             int(groups["respondents"].sum()),
-            note=f"{left_out} group(s) with fewer than 100 respondents left out and counted in the Data tab")
+            note=(f"{left_out} group(s) with fewer than 100 respondents left out and counted in the Data tab"
+                  if left_out else ""))
 
     st.subheader("How organisations frame AI use, by organisation size")
     if policies:
