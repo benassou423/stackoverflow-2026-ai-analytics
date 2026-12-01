@@ -80,8 +80,13 @@ with st.sidebar:
 selection = common.filter_respondents(respondents, countries, roles=roles, experience=experience)
 tasks, n_tasks = usecases.task_table(selection)
 figures = usecases.summary(selection)
-# The fixed claim is written only on the default view; other selections get a title built from their figures.
-is_default = countries == common.ALL_COUNTRIES and not roles and not experience
+# The tasks of the key figure: both ends of the ranking, as many as the slider asks. The page title and the
+# figure title both claim only what this figure draws.
+shown = usecases.tasks_shown(tasks, task_count)
+named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
+# The fixed claim is written only on the default view (no filter, slider at its default of 10 tasks); other
+# selections get a title built from their figures.
+is_default = countries == common.ALL_COUNTRIES and not roles and not experience and task_count == 10
 
 # ---------------------------------------------------------------- header
 # The title only claims what the current selection supports.
@@ -89,7 +94,7 @@ if n_tasks < common.MIN_RESPONDENTS:
     title = "Use of AI by task: too few respondents in this selection"
 elif is_default:
     title = CLAIM
-elif usecases.claim_holds(figures):
+elif usecases.claim_holds(figures) and named_drawn:
     title = (f"In this selection, AI is used first for code ({ui.percent(figures['share_top_used'], figures['n_top_used'], 0)} "
              f"for \"{usecases.TASKS[figures['top_used']]}\"); {ui.percent(figures['share_ruled_out'], figures['n_ruled_out'], 0)} "
              f"rule it out for \"{usecases.TASKS[figures['top_ruled_out']]}\", against "
@@ -246,10 +251,6 @@ with finding:
                 f"{common.MIN_RESPONDENTS} respondents in this selection: the tasks are not ranked, and the metrics "
                 "show n/a. The tasks under the minimum are hatched in the figure.")
 
-    # The tasks of the key figure: both ends of the ranking, as many as the slider asks.
-    shown = usecases.tasks_shown(tasks, task_count)
-    # The figure title names tasks only when the claim holds and those tasks are drawn.
-    named_drawn = set(usecases.named_tasks(figures)) <= set(shown["task"])
     figure_title = ("Respondents use AI most for code and rule it out most\nfor emails and production operations"
                     if usecases.claim_holds(figures) and named_drawn else "Current use of AI and refusal, by task")
     placed = tasks.loc[tasks["task"].isin(shown["task"]), "respondents"]
