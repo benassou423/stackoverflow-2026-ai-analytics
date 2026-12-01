@@ -6,14 +6,6 @@ from logic import adoption, common, harmonise
 CLAIM = ("Coding assistants and general-purpose chat tools are mainstream among respondents; AI agents and "
          "internal company tools are still used by a minority")
 
-# What each kind of tool is, shown as the help text of the choice.
-KIND_HELP = {
-    adoption.KINDS[0]: "AI coding assistants or coding agents.",
-    adoption.KINDS[1]: "General-purpose AI chat tools.",
-    adoption.KINDS[2]: "AI agents or automated workflows.",
-    adoption.KINDS[3]: "Internal AI tools built by the respondent's company.",
-}
-
 respondents = ui.get_respondents(2026)
 
 # ---------------------------------------------------------------- filters (sidebar)
@@ -142,7 +134,7 @@ with compare:
                                 "filters are applied to both years.")
     st.info("**One indicator can be compared: using at least one AI tool.** The 2026 survey asks which kinds of "
             "tools are used and how often each, the 2025 survey one global question, so the kinds and the "
-            "frequencies cannot be compared .")
+            "frequencies cannot be compared.")
     if not compare_on:
         st.caption("Turn it on to see the share using at least one AI tool in 2025 and 2026, by years of "
                    "experience and by organisation size.")
