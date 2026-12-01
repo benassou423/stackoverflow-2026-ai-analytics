@@ -139,6 +139,14 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
   Then the outlook: the tasks most often in "expect to use AI more" (accent colour) next to "expect to use it
   less" (grey), as many as the filter of tasks shown, the most expected first. A task under 100 respondents is
   hatched and comes last.
+  Last, one task across groups: the reader chooses a task (default tests), an answer of the question (default
+  "currently use AI for it") and the groups (years of experience or organisation size); one bar per group, each
+  among the respondents of that group who placed the task, its n beside it (`usecases.task_by_group`). The other
+  filters of the page still apply. It answers "and for our juniors?" or "and in companies of our size?" without
+  a new filter: the use of AI for tests rises from 51.8% under 5 years (n = 1,383) to 64.1% at 10 to 19 years
+  (n = 3,516), while the use for emails stays between 21.3% and 25.5%; the refusal of emails is 43.1% in
+  organisations of fewer than 20 people (n = 2,361) and 49.7% from 20 to 499 (n = 3,524). Exploration:
+  `notebooks/04_explore_use_cases.ipynb`, section 8.
 - **Data.** The table behind every figure with its n: the 19 tasks (short label and survey wording, counts and
   the five shares), the two distributions of the chosen activity, and the useful share by activity. A share
   resting on fewer than 100 respondents is left blank as in the figures; the counts stay.
@@ -160,10 +168,11 @@ drawn from five tasks on; below that, the figure gets a descriptive title.
 
 ## What was checked
 
-- `uv run python -m checks`: the core checks and 13 checks of this axis. The reference figures (counts of three
+- `uv run python -m checks`: the core checks and 14 checks of this axis. The reference figures (counts of three
   tasks in the five columns for all countries, France, back-end developers, 20 years or more, France and
   full-stack developers, back-end developers or engineering managers; the expect more and expect less counts of
-  security issues, data and logs, and internal knowledge for all countries and France; usefulness counts of the seven activities
+  security issues, data and logs, and internal knowledge for all countries and France; tests and emails by
+  experience and the refusal of emails by organisation size; usefulness counts of the seven activities
   for all countries and France; two distributions of usefulness and three of satisfaction; who was asked; the
   number of respondents with a task in two columns) were counted from the raw CSV in a separate script that
   does not call the app code. They also check that tables add up, that the role filter behaves like a filter
