@@ -40,6 +40,11 @@ NOT_A_TOOL = ["Other, please specify"]
 # Threshold of our rule: the finding is true if the most wanted tool is wanted by at least 1.5 times as many respondents as the second.
 CLAIM_MIN_RATIO = 1.5
 
+# What the reader can rank in the Explore tab: the label shown -> the column of tool_table.
+# The first one is the default: the share of a tool's users who want to keep it.
+EXPLORE_MEASURES = {"Users who want to keep it": "keep_share", "Used in the past year": "used_share",
+                    "Want to use next": "want_share"}
+
 # Vendors of both years (docs/HARMONISATION.md section 4), and what a reader must know about some of them.
 # Vendors present in 2025 AND in 2026 (thanks to the mapping table of logic/harmonise.py).
 COMPARED_VENDORS = sorted(set(harmonise.VENDOR_OF_FAMILY.values()))
@@ -106,11 +111,12 @@ def most_used(table: pd.DataFrame, count: int) -> pd.DataFrame:
 
 # Prepares the Explore tab: tools with 100 users or more, sorted by "keep" share;
 # the tools dropped (fewer than 100 users) are also counted so that the caption can say it.
-def keep_table(table: pd.DataFrame):
-    """The tools with at least MIN_RESPONDENTS users, sorted by the share of their users who want to keep
-    them, highest first. Returns (table, left_out): left_out is the number of tools with users but under
-    the minimum, which are not in the table."""
-    drawn = table[table["enough"]].sort_values(["keep_share", "tool"], ascending=[False, True])
+def keep_table(table: pd.DataFrame, share_column: str = "keep_share"):
+    """The tools with at least MIN_RESPONDENTS users, sorted by `share_column` (a value of
+    EXPLORE_MEASURES: by default the share of their users who want to keep them), highest first.
+    Returns (table, left_out): left_out is the number of tools with users but under the minimum,
+    which are not in the table."""
+    drawn = table[table["enough"]].sort_values([share_column, "tool"], ascending=[False, True])
     left_out = int(((table["used_users"] > 0) & ~table["enough"]).sum())
     return drawn.reset_index(drop=True), left_out
 
