@@ -158,6 +158,29 @@ with explore:
         note += f" · hatched tasks have fewer than {common.MIN_RESPONDENTS} respondents and are not drawn"
     ui.population_caption(who_tasks, 2026, n_tasks, note=note)
 
+    st.subheader("One task across groups")
+    left, middle, right = st.columns(3)
+    task = left.selectbox("Task", list(usecases.TASKS), index=list(usecases.TASKS).index("Writing or improving tests"),
+                          format_func=usecases.TASKS.get, key=f"group_task_{version}",
+                          help="One of the 19 tasks of the question, by its short label.")
+    answer = middle.selectbox("Answer", list(usecases.MATRIX), format_func=usecases.MATRIX_LABEL.get,
+                              key=f"group_answer_{version}", help="The column of the task question to compare.")
+    by = right.selectbox("Groups", list(usecases.GROUPS), format_func=usecases.GROUPS.get, key=f"group_by_{version}",
+                         help="Years of professional experience (WorkExp) or size of the organisation (OrgSize), "
+                              "in four bands. Respondents who did not give it are in no group.")
+    by_group, n_group = usecases.task_by_group(selection, task, answer, by)
+    if by_group.empty:
+        st.info(f"Nobody placed \"{usecases.TASKS[task]}\" in the task question with these filters: nothing is drawn.")
+    else:
+        ui.share_bars(by_group["group"].tolist(), by_group["share"].tolist(),
+                      f"{usecases.MATRIX_LABEL[answer]}: \"{usecases.TASKS[task]}\",\nby {usecases.GROUPS[by].lower()}",
+                      ns=by_group["respondents"].tolist())
+    note = (f"each group among the respondents who placed \"{usecases.TASKS[task]}\" in the question, n beside each bar "
+            "· the other filters of the page apply")
+    if (~by_group["enough"]).any():
+        note += f" · hatched, fewer than {common.MIN_RESPONDENTS} respondents"
+    ui.population_caption(f"{who}, who placed this task in the task question", 2026, n_group, note=note)
+
 # ---------------------------------------------------------------- tab 3: data
 with data_tab:
     # A share under the minimum is blanked here as in the figures; the counts stay.
