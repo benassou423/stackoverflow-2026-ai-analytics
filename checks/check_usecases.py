@@ -235,6 +235,36 @@ def check_empty_and_tiny_selections():
     assert math.isnan(usecases.task_table(empty)[0]["no_plan"].iloc[0])
 
 
+SECURITY = "Finding or fixing security issues"
+DATA_LOGS = "Analyzing data, logs, metrics, or query results"
+KNOWLEDGE = "Searching, summarizing, or interpreting internal knowledge"
+
+# Reference: {selection: {task: (placed it, expect more, expect less)}}, counted from the raw CSV.
+OUTLOOK_REFERENCE = {
+    "all": {SECURITY: (10021, 3904, 592), DATA_LOGS: (9984, 3843, 544), KNOWLEDGE: (10034, 3722, 539)},
+    "france": {SECURITY: (339, 143, 13), DATA_LOGS: (340, 117, 13), KNOWLEDGE: (340, 117, 21)},
+}
+
+
+def check_outlook():
+    """The outlook against the raw file: the expect more and expect less counts of three tasks, all countries and
+    France; security issues are expected to grow most in both; the order and the rule of the top task."""
+    for name, references in OUTLOOK_REFERENCE.items():
+        table, top = usecases.outlook(usecases.task_table(selections()[name])[0])
+        rows = table.set_index("task")
+        for task, (placed, more, less) in references.items():
+            assert rows.loc[task, "respondents"] == placed
+            assert math.isclose(rows.loc[task, "more"], more / placed)
+            assert math.isclose(rows.loc[task, "less"], less / placed)
+        assert top == SECURITY == table["task"].iloc[0]
+        assert table["more"].is_monotonic_decreasing and len(table) == len(usecases.TASKS)
+    # A small selection: some tasks under the minimum, so no top task, and those tasks come last.
+    small, top = usecases.outlook(usecases.task_table(common.filter_respondents(population(), "France",
+                                                                                 experience=["20 years or more"]))[0])
+    assert top is None and small["enough"].iloc[0] and not small["enough"].iloc[-1]
+    assert usecases.outlook(usecases.task_table(population().iloc[:0])[0])[1] is None
+
+
 def main():
     """Run every check of this module, print one line each, return how many passed."""
     checks = [value for name, value in globals().items() if name.startswith("check_")]
