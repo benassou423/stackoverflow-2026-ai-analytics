@@ -179,6 +179,20 @@ def named_tasks(figures: dict) -> list:
     return figures["most_used"] + figures["most_ruled_out"]
 
 
+def outlook(table: pd.DataFrame):
+    """Where respondents expect to use AI more, from a task_table: one row per task, the tasks with enough
+    respondents first, the highest share of "expect to use AI more" first, then the tasks under the minimum.
+    Columns: task, label, respondents, more, less, current (the shares of task_table, same denominator: the
+    respondents who placed the task) and enough. Returns (table, top): top is the task most often in "expect
+    more", or None when not all 19 tasks have enough respondents (the same rule as summary: ranking a few tasks
+    would present them as the first of all)."""
+    columns = ["task", "label", "respondents", "more", "less", "current", "enough"]
+    ordered = pd.concat([table[table["enough"]].sort_values("more", ascending=False, kind="stable"),
+                         table[~table["enough"]]])
+    top = ordered["task"].iloc[0] if table["enough"].all() and len(table) == len(TASKS) else None
+    return ordered[columns].reset_index(drop=True), top
+
+
 def activity_answers(respondents: pd.DataFrame, activity: str, question: str):
     """The distribution of answers for one activity of ACTIVITIES. question is "usefulness" (AIImpact_*,
     "Not applicable" included as the last row) or "satisfaction" (AISat_*). Returns (table, n) as
