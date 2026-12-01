@@ -98,11 +98,12 @@ def checks(respondents: pd.DataFrame):
     return _blank_if_small(table, n), n
 
 
-def check_by_group(respondents: pd.DataFrame, option: str, by: str) -> pd.DataFrame:
+def check_by_group(respondents: pd.DataFrame, option: str, by: str):
     """Share of the AI users who answered the checks question and gave the grouping answer, who ticked
     `option`, for each group. by is "policy" (AIUse) or "org_size" (organisation size group). Columns:
     group, respondents (who gave the grouping answer), share (NaN when respondents < MIN_RESPONDENTS),
-    enough (true when respondents >= MIN_RESPONDENTS). Groups are in the order of the scale or of the sizes."""
+    enough (true when respondents >= MIN_RESPONDENTS). Groups are in the order of the scale or of the sizes.
+    Returns (table, n): n is the number of those respondents, all groups together."""
     users = ai_users(respondents)
     answered = users[users["AIWorkNext"].notna()]
     ticked = common.selected(answered, "AIWorkNext", option)
@@ -116,7 +117,7 @@ def check_by_group(respondents: pd.DataFrame, option: str, by: str) -> pd.DataFr
     table["share"] = table["share"].where(table["enough"])
     if by == "policy":
         table["group"] = table["group"].map(POLICY_LABELS)
-    return table
+    return table, len(frame)
 
 
 def policies(respondents: pd.DataFrame):
